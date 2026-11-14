@@ -6,75 +6,52 @@ Neither is sufficient alone.
 
 ## Machine validation
 
-The validator should eventually check at least:
+`python scripts/validate_registry.py` checks, and exits non-zero on any error:
 
 ### Structure
 
-- exact header order against the dictionary;
-- no missing or extra columns;
-- UTF-8 encoding;
-- expected CSV dialect;
-- no duplicated primary identifiers.
+- UTF-8 without a byte-order mark, `\n` line endings, a header row;
+- exact header order against the dictionary; no missing or extra columns;
+- every row has as many fields as the header (an unquoted comma is caught here);
+- no duplicated identifiers (`dataset_id`/`ds_iid` one-to-one, unique slugs, party and role IDs).
 
 ### Requiredness
 
 - required fields populated;
-- illegal null tokens rejected;
-- conditional fields checked where machine rules are possible.
+- conditional fields required once the release reaches the column's `required_from_status`;
+- null tokens legal for the column; pandas' default missing-value strings (`NA`, `NULL`, `None`…) rejected.
 
 ### Patterns and types
 
-- UUID validity;
-- IID syntax;
-- release-slug syntax;
-- ISO date formatting;
-- SHA-256 length/characters;
-- integers/floats parsed correctly.
+- UUIDs, IIDs, release slugs, ISO dates and SHA-256 strings against their patterns;
+- integers and floats parse, and fall within their ranges.
 
 ### Controlled values
 
-- enum values belong to the inline allowed list;
-- vocabulary values exist as active or historically valid `term_code` values;
-- registry table identifiers exist in `registry-table-iid.csv`.
+- enum values belong to the inline allowed list; multi-valued cells use unpadded pipes;
+- vocabulary values exist in the referenced vocabulary (deprecated terms produce a warning);
+- every vocabulary file follows the vocab schema: `concept_iid = {vocab_iid}--{code}`, unique codes,
+  kebab-case codes in `vocab--*` files, `broader_id` / `replaced_by` resolving in the same file;
+- dictionary tables and `vocab--registry-table-iid` correspond in both directions.
 
 ### Referential integrity
 
-- party-role `dataset_id` exists;
-- release-specific role `release_id` exists and belongs to the stated dataset;
-- `party_id` exists;
-- `broader_id`, `related_ids`, and `replaced_by` refer to valid concepts where applicable.
+- party-role `ds_iid`, `release_slug` and `party_iid` exist, and the release belongs to the dataset;
+- `release_slug` encodes its `ds_iid` and `ingest_date`; `release_id` embeds `ingest_date`;
+- `upstream_release_ids` resolve (warning).
 
 ### File integrity
 
-- manifest path exists;
-- recorded manifest path follows convention;
-- manifest hash matches;
-- optional full manifest verification passes;
-- paths are project-relative, not absolute.
+- `file_manifest_path` follows the convention and exists;
+- the manifest's SHA-256 matches `manifest_sha256`, and its line count matches `file_count`;
+- full verification of the raw files: `python scripts/manifest.py --ds-iid … --release-slug … --check`.
 
 ## Conditional role validation
 
-Party roles require richer validation because the legal `role_code` depends on `role_schema`.
-
-Example:
-
-```text
-role_schema=credit
-```
-
-should trigger validation against:
-
-```text
-vocab/credit-roles.csv
-```
-
-and, if populated, contribution degree should be checked against:
-
-```text
-vocab/credit-contribution-degree.csv
-```
-
-This is a planned enhancement to the generic validator.
+The legal `role_code` depends on `role_schema`: `role_schema = credit` means the code must exist in
+`vocab/vocab--credit-roles.csv`, and a `contribution_degree` must exist in
+`vocab/vocab--credit-contribution-degree.csv`. The validator implements this, and rejects a
+`contribution_degree` on any other schema.
 
 ## Human review
 

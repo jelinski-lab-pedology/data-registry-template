@@ -2,12 +2,12 @@
 
 ## Recommended project tree
 
-The lab-wide template uses descriptive directories without numeric prefixes:
+The template's default tree uses descriptive directories without numeric prefixes:
 
 ```text
 project/
 ├── README.md
-├── project.toml                  # optional project marker/configuration
+├── data-registry.toml            # project marker and configuration (required)
 ├── registry/
 │   ├── registry--packages.csv
 │   ├── registry--parties.csv
@@ -15,13 +15,13 @@ project/
 │   ├── registry--dictionary.csv
 │   └── registry--vocab-schema.csv
 ├── vocab/
-│   ├── registry-table-iid.csv
-│   ├── content-domains.csv
-│   ├── release-status.csv
-│   ├── role-schema.csv
-│   ├── credit-roles.csv
-│   ├── credit-contribution-degree.csv
-│   └── ...
+│   ├── vocab--registry-table-iid.csv
+│   ├── vocab--content-domains.csv
+│   ├── vocab--release-status.csv
+│   ├── vocab--role-schema.csv
+│   ├── vocab--credit-roles.csv
+│   ├── vocab--credit-contribution-degree.csv
+│   └── <prefix>--vocab--*.csv    # project-owned vocabularies, if any
 ├── data/
 │   └── <ds_iid>/
 │       └── <release_slug>/
@@ -30,17 +30,35 @@ project/
 │           ├── reference/
 │           └── <release_slug>.sha256
 ├── scripts/
+│   ├── registry_paths.py
 │   ├── mint_ids.py
 │   ├── manifest.py
 │   ├── validate_registry.py
-│   └── ...
-└── docs/
-    ├── index.md
-    ├── 01-overview.md
-    └── ...
+│   └── build_field_tables.py
+├── markdowns/                    # handbook source (Quarto)
+└── docs/                         # rendered handbook
 ```
 
 The lab glossary lives in a **separate repository** and is not part of this project tree.
+
+## Configuring the layout
+
+`data-registry.toml` is both the project marker and its configuration. Scripts find the project
+root by walking up from the working directory until they find this file, so they run from anywhere
+inside a project.
+
+The `[layout]` table names the directories. A project may use its own tree, and the same scripts
+still work. AKSDB, for example, keeps numbered directories:
+
+```toml
+[layout]
+registry = "03-registry"
+vocab = "05-vocab"
+data = "data"
+scripts = "_scripts"
+```
+
+Directory *contents* and file names are the standard; directory names are configuration.
 
 ## `registry/`
 
@@ -78,18 +96,17 @@ It is not a vocabulary. It is a standardized registry artifact whose columns are
 
 The `vocab/` directory contains controlled value sets used by registry fields.
 
-All files in this directory should conform to the header in `registry--vocab-schema.csv`.
+Every file in it must conform to the header in `registry--vocab-schema.csv`.
 
-Examples include:
+**The filename prefix says who owns the vocabulary:**
 
-- `registry-table-iid.csv`;
-- `content-domains.csv`;
-- `release-status.csv`;
-- `role-schema.csv`;
-- `credit-roles.csv`;
-- `credit-contribution-degree.csv`.
+- `vocab--{name}.csv` — lab-standard vocabularies, kept byte-identical to the template in every project;
+- `{prefix}--vocab--{name}.csv` — vocabularies a project owns, where `prefix` is `[project] prefix`
+  in `data-registry.toml` (e.g. `aksdb--vocab--texture.csv`).
 
-A vocabulary's filename is descriptive; the standardized structure comes from the vocab schema.
+The lab-standard vocabularies in v0.2.0 are `vocab--registry-table-iid`, `vocab--content-domains`,
+`vocab--release-status`, `vocab--role-schema`, `vocab--credit-roles` and
+`vocab--credit-contribution-degree`.
 
 ## `data/`
 
@@ -113,22 +130,39 @@ Projects may add additional derived directories, but raw acquisitions should rem
 
 ## `scripts/`
 
-Core scripts implement repeatable registry operations.
+Core scripts implement repeatable registry operations. They are standard-library Python and
+projects copy them unmodified, so a project can state exactly which template version it runs:
 
-The shared standard should keep only genuinely generic tools here. Highly source-specific tooling can live in project repositories or an optional utilities area.
+- `registry_paths.py` — root discovery, layout, and project-relative paths;
+- `mint_ids.py` — mint dataset, release, party and role-assignment identifiers, refusing duplicates;
+- `manifest.py` — create and verify SHA-256 manifests;
+- `validate_registry.py` — validate the registry, its dictionaries and every vocabulary;
+- `build_field_tables.py` — regenerate the handbook's field tables from the dictionary.
 
-Core examples:
+Source-specific tooling (database extraction, field inventories, harmonization) belongs in project
+repositories. A project validator can import `validate_registry.run()` and add its own checks.
 
-- mint dataset, release, and party identifiers;
-- create and verify manifests;
-- validate registry CSVs against the dictionary;
-- validate foreign keys and vocabularies.
+## `markdowns/` and `docs/`
 
-## `docs/`
+`markdowns/` holds the Quarto source of this handbook; `docs/` holds the rendered book.
 
-The `docs/` directory contains this Quarto-ready handbook.
+The documentation explains the standard, but does not replace the machine-readable registry. Field
+tables in the handbook are generated from the dictionary, never typed by hand.
 
-The documentation explains the standard, but does not replace the machine-readable registry.
+## Project dictionaries
+
+A project may define its own artifacts (a scientific schema, curation files) with a **project
+dictionary**: a second file using exactly the same columns as `registry--dictionary.csv`, named in
+`data-registry.toml`:
+
+```toml
+[registry]
+project_dictionary = "aksdb--dictionary.csv"
+project_table_vocab = "aksdb--vocab--artifact-types"
+```
+
+`validate_registry.py` checks the project dictionary's structure; the project's own validator checks
+the files it describes. A project dictionary may not redefine the lab registry tables.
 
 ## Separate glossary repository
 
@@ -150,6 +184,9 @@ registry--dictionary.csv
         └── defines registry--vocab-schema.csv
                               │
                               └── constrains every CSV in vocab/
+
+<prefix>--dictionary.csv (optional, same columns)
+        └── defines a project's own artifacts
 ```
 
 Project-specific scientific data structures sit outside this core and can build on it without changing the shared registry standard.

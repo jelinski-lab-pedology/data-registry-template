@@ -205,7 +205,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./16-template-readiness.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Template readiness and remaining implementation work</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Release notes and remaining work</span></span></a>
   </div>
 </li>
     </ul>
@@ -240,74 +240,60 @@ ul.task-list li input[type="checkbox"] {
 <p>Neither is sufficient alone.</p>
 <section id="machine-validation" class="level2" data-number="13.1">
 <h2 data-number="13.1" class="anchored" data-anchor-id="machine-validation"><span class="header-section-number">13.1</span> Machine validation</h2>
-<p>The validator should eventually check at least:</p>
+<p><code>python scripts/validate_registry.py</code> checks, and exits non-zero on any error:</p>
 <section id="structure" class="level3">
 <h3 class="anchored" data-anchor-id="structure">Structure</h3>
 <ul>
-<li>exact header order against the dictionary;</li>
-<li>no missing or extra columns;</li>
-<li>UTF-8 encoding;</li>
-<li>expected CSV dialect;</li>
-<li>no duplicated primary identifiers.</li>
+<li>UTF-8 without a byte-order mark, <code>\n</code> line endings, a header row;</li>
+<li>exact header order against the dictionary; no missing or extra columns;</li>
+<li>every row has as many fields as the header (an unquoted comma is caught here);</li>
+<li>no duplicated identifiers (<code>dataset_id</code>/<code>ds_iid</code> one-to-one, unique slugs, party and role IDs).</li>
 </ul>
 </section>
 <section id="requiredness" class="level3">
 <h3 class="anchored" data-anchor-id="requiredness">Requiredness</h3>
 <ul>
 <li>required fields populated;</li>
-<li>illegal null tokens rejected;</li>
-<li>conditional fields checked where machine rules are possible.</li>
+<li>conditional fields required once the release reaches the column’s <code>required_from_status</code>;</li>
+<li>null tokens legal for the column; pandas’ default missing-value strings (<code>NA</code>, <code>NULL</code>, <code>None</code>…) rejected.</li>
 </ul>
 </section>
 <section id="patterns-and-types" class="level3">
 <h3 class="anchored" data-anchor-id="patterns-and-types">Patterns and types</h3>
 <ul>
-<li>UUID validity;</li>
-<li>IID syntax;</li>
-<li>release-slug syntax;</li>
-<li>ISO date formatting;</li>
-<li>SHA-256 length/characters;</li>
-<li>integers/floats parsed correctly.</li>
+<li>UUIDs, IIDs, release slugs, ISO dates and SHA-256 strings against their patterns;</li>
+<li>integers and floats parse, and fall within their ranges.</li>
 </ul>
 </section>
 <section id="controlled-values" class="level3">
 <h3 class="anchored" data-anchor-id="controlled-values">Controlled values</h3>
 <ul>
-<li>enum values belong to the inline allowed list;</li>
-<li>vocabulary values exist as active or historically valid <code>term_code</code> values;</li>
-<li>registry table identifiers exist in <code>registry-table-iid.csv</code>.</li>
+<li>enum values belong to the inline allowed list; multi-valued cells use unpadded pipes;</li>
+<li>vocabulary values exist in the referenced vocabulary (deprecated terms produce a warning);</li>
+<li>every vocabulary file follows the vocab schema: <code>concept_iid = {vocab_iid}--{code}</code>, unique codes, kebab-case codes in <code>vocab--*</code> files, <code>broader_id</code> / <code>replaced_by</code> resolving in the same file;</li>
+<li>dictionary tables and <code>vocab--registry-table-iid</code> correspond in both directions.</li>
 </ul>
 </section>
 <section id="referential-integrity" class="level3">
 <h3 class="anchored" data-anchor-id="referential-integrity">Referential integrity</h3>
 <ul>
-<li>party-role <code>dataset_id</code> exists;</li>
-<li>release-specific role <code>release_id</code> exists and belongs to the stated dataset;</li>
-<li><code>party_id</code> exists;</li>
-<li><code>broader_id</code>, <code>related_ids</code>, and <code>replaced_by</code> refer to valid concepts where applicable.</li>
+<li>party-role <code>ds_iid</code>, <code>release_slug</code> and <code>party_iid</code> exist, and the release belongs to the dataset;</li>
+<li><code>release_slug</code> encodes its <code>ds_iid</code> and <code>ingest_date</code>; <code>release_id</code> embeds <code>ingest_date</code>;</li>
+<li><code>upstream_release_ids</code> resolve (warning).</li>
 </ul>
 </section>
 <section id="file-integrity" class="level3">
 <h3 class="anchored" data-anchor-id="file-integrity">File integrity</h3>
 <ul>
-<li>manifest path exists;</li>
-<li>recorded manifest path follows convention;</li>
-<li>manifest hash matches;</li>
-<li>optional full manifest verification passes;</li>
-<li>paths are project-relative, not absolute.</li>
+<li><code>file_manifest_path</code> follows the convention and exists;</li>
+<li>the manifest’s SHA-256 matches <code>manifest_sha256</code>, and its line count matches <code>file_count</code>;</li>
+<li>full verification of the raw files: <code>python scripts/manifest.py --ds-iid … --release-slug … --check</code>.</li>
 </ul>
 </section>
 </section>
 <section id="conditional-role-validation" class="level2" data-number="13.2">
 <h2 data-number="13.2" class="anchored" data-anchor-id="conditional-role-validation"><span class="header-section-number">13.2</span> Conditional role validation</h2>
-<p>Party roles require richer validation because the legal <code>role_code</code> depends on <code>role_schema</code>.</p>
-<p>Example:</p>
-<pre class="text"><code>role_schema=credit</code></pre>
-<p>should trigger validation against:</p>
-<pre class="text"><code>vocab/credit-roles.csv</code></pre>
-<p>and, if populated, contribution degree should be checked against:</p>
-<pre class="text"><code>vocab/credit-contribution-degree.csv</code></pre>
-<p>This is a planned enhancement to the generic validator.</p>
+<p>The legal <code>role_code</code> depends on <code>role_schema</code>: <code>role_schema = credit</code> means the code must exist in <code>vocab/vocab--credit-roles.csv</code>, and a <code>contribution_degree</code> must exist in <code>vocab/vocab--credit-contribution-degree.csv</code>. The validator implements this, and rejects a <code>contribution_degree</code> on any other schema.</p>
 </section>
 <section id="human-review" class="level2" data-number="13.3">
 <h2 data-number="13.3" class="anchored" data-anchor-id="human-review"><span class="header-section-number">13.3</span> Human review</h2>

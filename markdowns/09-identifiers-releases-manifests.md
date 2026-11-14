@@ -30,7 +30,7 @@ ds_iid     = blm-aim
 party_iid  = njelinski
 ```
 
-IIDs use lowercase kebab-case and should remain stable.
+IIDs use lowercase kebab-case and are immutable once published. Before publication a rename is possible if it is recorded and every reference updated; after publication, deprecate and mint a new identifier.
 
 ## Why both?
 
@@ -70,9 +70,17 @@ They are not intended to reproduce a source repository's version numbering. Sour
 
 ## UUIDv7 release IDs
 
-UUIDv7 provides a time-sortable identifier.
+UUIDv7 provides a time-sortable identifier. `mint_ids.py` embeds the **ingest date** at 00:00 UTC in
+the 48-bit timestamp, and puts the release revision in the 12-bit `rand_a` field (RFC 9562 §6.2
+permits a counter there). Release IDs therefore sort by ingest date and, within one day, by revision.
 
-The current minting approach embeds the delivery/ingest day in the UUIDv7 timestamp. The readable release slug remains the authoritative human sequence, especially when multiple releases are registered on the same day.
+`validate_registry.py` warns when a `release_id`'s embedded date differs from `ingest_date`.
+
+## Dates in file and directory names
+
+Dates in names use the compact form `YYYYMMDD`, as release slugs already do (`--ing20260914--`), so
+names sort chronologically. Never `14SEP2026` or `2026-09-14` in a name. Dates **inside** files use
+ISO 8601 `YYYY-MM-DD`.
 
 ## Project-relative paths
 

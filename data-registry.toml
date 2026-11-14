@@ -1,11 +1,45 @@
+# data-registry.toml - project marker and configuration for a lab data registry.
+#
+# Its EXISTENCE at the project root is how every script finds the root from
+# any working directory. Copy this file into a new project and edit [project];
+# change [layout] only if the project uses a different directory tree.
+
 [project]
 name = "PROJECT NAME"
-prefix = "project-prefix"
-registry_standard = "jelinski-lab-registry"
-registry_standard_version = "0.1.0"
+prefix = "project-prefix"       # scope prefix for project-owned files, e.g. "aksdb"
+curator = ""                    # party_iid of the lead curator in registry--parties.csv
 
-[paths]
+[registry]
+standard = "jelinski-lab-registry"
+standard_version = "0.2.0"
+# Optional: a project dictionary describing project-specific files (schema,
+# curation artifacts), using the same columns as registry--dictionary.csv.
+# project_dictionary = "project-prefix--dictionary.csv"     # in the registry dir
+# project_table_vocab = "project-prefix--vocab--artifact-types"
+# project_refs = []             # vocab_ref names the project's own validator resolves
+
+[layout]
+# Directory names relative to the project root. Defaults shown.
 registry = "registry"
 vocab = "vocab"
-glossary = "glossary"
 data = "data"
+scripts = "scripts"
+docs = "docs"
+
+[layout.release]
+# Subdirectories of data/<ds_iid>/<release_slug>/
+raw = "raw"                     # as delivered, immutable
+extracted = "extracted"         # derived from raw, documented
+reference = "reference"         # source documentation obtained separately
+
+[csv]
+encoding = "utf-8"
+bom = false
+line_terminator = "\n"
+delimiter = ","
+multivalue_separator = "|"      # unpadded: a|b|c
+
+[nulls]
+# blank = not yet determined. Never write bare NA, N/A, NULL or None.
+not_applicable = "nap"
+unknown = "unk"

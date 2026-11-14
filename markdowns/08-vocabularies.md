@@ -4,7 +4,7 @@ Controlled vocabularies make legal values explicit and reusable.
 
 ## Vocabulary architecture
 
-Every vocabulary CSV in `vocab/` conforms to:
+Every vocabulary CSV in `vocab/` — lab-standard `vocab--*.csv` and project-owned `<prefix>--vocab--*.csv` alike — conforms to:
 
 ```text
 registry/registry--vocab-schema.csv
@@ -28,24 +28,7 @@ This creates one standardized vocabulary structure for the entire registry.
 
 ## Vocabulary field reference
 
-| Field | Required | Type/domain | Meaning |
-| --- | --- | --- | --- |
-| concept_iid | yes | pattern | Stable identifier for the concept represented by the vocabulary row. Recommended form: `{vocab_iid}--{term_code}`. |
-| term_code | yes | pattern | Machine-readable value used in governed registry/data fields. Lowercase kebab-case for local vocabularies. |
-| pref_label | yes | free text | Preferred human-readable label. |
-| alt_labels | no | multivalue text | Alternative labels, abbreviations, synonyms, or source-specific spellings separated by an unpadded pipe. |
-| definition | yes | free text | Definition of the concept. Use canonical wording when adopting an external standard. |
-| broader_id | no | concept ID | Immediate broader/parent concept for hierarchical vocabularies. |
-| status | yes | enum | Concept lifecycle state, typically `active`, `proposed`, or `deprecated`. |
-| created | yes | date | Date the vocabulary row was created, YYYY-MM-DD. |
-| modified | yes | date | Date the vocabulary row was last substantively modified, YYYY-MM-DD. |
-| scope_note | no | free text | Guidance on when or how the concept should be used. |
-| related_ids | no | multivalue IDs | Related local concept identifiers that are associative rather than hierarchical/equivalent. |
-| exact_match_ids | no | multivalue IDs/URIs | External identifiers judged to represent the same concept. |
-| close_match_ids | no | multivalue IDs/URIs | External identifiers representing closely related but non-identical concepts. |
-| replaced_by | conditional | concept ID | Preferred successor when a concept is deprecated. |
-| source | yes | free text / citation / URL | Authoritative source for the term or definition. |
-| note | no | free text | Curator comments that do not belong in the definition or scope note. |
+{{< include _fields-vocab-schema.md >}}
 
 ## Why a common schema?
 
@@ -71,25 +54,34 @@ These two fields serve different purposes.
 
 ### `term_code`
 
-The machine-readable value stored in a governed field.
+The machine-readable value stored in a governed field, e.g. `data-curation`. Codes are unique within
+a vocabulary file.
 
-Example:
-
-```text
-data-curation
-```
+- **Lab-standard and locally defined vocabularies** use lowercase kebab-case (`soil-carbon`,
+  `on-hold`). The validator enforces this for every `vocab--*.csv` file.
+- **A vocabulary that adopts an external standard keeps that standard's canonical codes**, case and
+  all, because source data store exactly those codes: NRCS texture `S`, `COS`, `LVFS`; von Post `H1`.
+  Re-coding them would make every source value need a translation. The dictionary's `term_code`
+  pattern, `^[A-Za-z0-9]+([._-][A-Za-z0-9]+)*$`, allows this.
 
 ### `concept_iid`
 
-A stable identifier for the vocabulary concept itself.
-
-Recommended local form:
+A stable identifier for the concept itself, always lowercase:
 
 ```text
-credit-role--data-curation
+{vocab_iid}--{code}
 ```
 
-A term code may be readable, but the concept ID makes relationships and mappings more explicit.
+where `vocab_iid` is the filename stem without its owner prefix, and `code` is the `term_code`
+lowercased:
+
+```text
+vocab--credit-roles.csv           data-curation  →  credit-roles--data-curation
+aksdb--vocab--texture.csv         COS            →  texture--cos
+```
+
+The validator checks that every `concept_iid` follows this rule, so it can be derived rather than
+invented. `broader_id`, `related_ids` and `replaced_by` hold `concept_iid` values.
 
 ## Preferred and alternate labels
 
@@ -153,24 +145,37 @@ Use exact matches conservatively. "Looks similar" is not the same as semantic eq
 
 ## Current core vocabularies
 
-The registry currently anticipates at least:
+The lab-standard vocabularies in v0.2.0:
+
+| File | Governs |
+|---|---|
+| `vocab--registry-table-iid.csv` | `dictionary.table_iid` |
+| `vocab--release-status.csv` | `packages.release_status`, `dictionary.required_from_status` |
+| `vocab--content-domains.csv` | `packages.content_domains` |
+| `vocab--role-schema.csv` | `party-roles.role_schema` |
+| `vocab--credit-roles.csv` | `party-roles.role_code` |
+| `vocab--credit-contribution-degree.csv` | `party-roles.contribution_degree` |
+
+**Release status** is an ordered stage sequence (see *Packages*); its row order in the file is the
+order the validator uses.
+
+**Content domains** are two-level and describe the *subject* of the data, never how it was produced:
 
 ```text
-registry-table-iid.csv
-content-domains.csv
-release-status.csv
-role-schema.csv
-credit-roles.csv
-credit-contribution-degree.csv
+soil        → soil-morphology, soil-measuredproperties, soil-carbon, soil-radiocarbon
+permafrost  → permafrost-icecontent, permafrost-iceisotopes, permafrost-temperature, permafrost-activelayer
+water       → water-measuredproperties, water-isotopes
+vegetation
 ```
+
+The purpose is searchability, so overlapping tags are expected. New child terms are added when a
+search would benefit from them.
 
 Additional vocabularies should be created only when a controlled field actually requires them.
 
-## `registry-table-iid.csv`
+## `vocab--registry-table-iid.csv`
 
-This vocabulary defines the standardized registry table identifiers.
-
-The intended terms are:
+This vocabulary defines the standardized registry table identifiers:
 
 ```text
 packages
@@ -180,14 +185,15 @@ dictionary
 vocab-schema
 ```
 
-These correspond to the five canonical CSV artifacts in `registry/`.
+These correspond to the five canonical CSV artifacts in `registry/`, and the validator checks the
+correspondence in both directions.
 
 ## Creating a new vocabulary
 
 1. Copy the header from `registry--vocab-schema.csv`.
-2. Choose a descriptive kebab-case filename.
+2. Name it `vocab--{name}.csv` (lab-standard) or `{prefix}--vocab--{name}.csv` (project-owned), `{name}` in kebab-case.
 3. Define the legal `term_code` values.
-4. Create stable `concept_iid` values.
+4. Derive each `concept_iid` as `{vocab_iid}--{code}`.
 5. Add preferred labels and definitions.
 6. Record the source.
 7. Add hierarchy/mappings only when supported.

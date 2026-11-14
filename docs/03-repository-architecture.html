@@ -20,6 +20,40 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -205,7 +239,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./16-template-readiness.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Template readiness and remaining implementation work</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Release notes and remaining work</span></span></a>
   </div>
 </li>
     </ul>
@@ -238,10 +272,10 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="recommended-project-tree" class="level2" data-number="4.1">
 <h2 data-number="4.1" class="anchored" data-anchor-id="recommended-project-tree"><span class="header-section-number">4.1</span> Recommended project tree</h2>
-<p>The lab-wide template uses descriptive directories without numeric prefixes:</p>
+<p>The template’s default tree uses descriptive directories without numeric prefixes:</p>
 <pre class="text"><code>project/
 ├── README.md
-├── project.toml                  # optional project marker/configuration
+├── data-registry.toml            # project marker and configuration (required)
 ├── registry/
 │   ├── registry--packages.csv
 │   ├── registry--parties.csv
@@ -249,13 +283,13 @@ ul.task-list li input[type="checkbox"] {
 │   ├── registry--dictionary.csv
 │   └── registry--vocab-schema.csv
 ├── vocab/
-│   ├── registry-table-iid.csv
-│   ├── content-domains.csv
-│   ├── release-status.csv
-│   ├── role-schema.csv
-│   ├── credit-roles.csv
-│   ├── credit-contribution-degree.csv
-│   └── ...
+│   ├── vocab--registry-table-iid.csv
+│   ├── vocab--content-domains.csv
+│   ├── vocab--release-status.csv
+│   ├── vocab--role-schema.csv
+│   ├── vocab--credit-roles.csv
+│   ├── vocab--credit-contribution-degree.csv
+│   └── &lt;prefix&gt;--vocab--*.csv    # project-owned vocabularies, if any
 ├── data/
 │   └── &lt;ds_iid&gt;/
 │       └── &lt;release_slug&gt;/
@@ -264,18 +298,28 @@ ul.task-list li input[type="checkbox"] {
 │           ├── reference/
 │           └── &lt;release_slug&gt;.sha256
 ├── scripts/
+│   ├── registry_paths.py
 │   ├── mint_ids.py
 │   ├── manifest.py
 │   ├── validate_registry.py
-│   └── ...
-└── docs/
-    ├── index.md
-    ├── 01-overview.md
-    └── ...</code></pre>
+│   └── build_field_tables.py
+├── markdowns/                    # handbook source (Quarto)
+└── docs/                         # rendered handbook</code></pre>
 <p>The lab glossary lives in a <strong>separate repository</strong> and is not part of this project tree.</p>
 </section>
-<section id="registry" class="level2" data-number="4.2">
-<h2 data-number="4.2" class="anchored" data-anchor-id="registry"><span class="header-section-number">4.2</span> <code>registry/</code></h2>
+<section id="configuring-the-layout" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="configuring-the-layout"><span class="header-section-number">4.2</span> Configuring the layout</h2>
+<p><code>data-registry.toml</code> is both the project marker and its configuration. Scripts find the project root by walking up from the working directory until they find this file, so they run from anywhere inside a project.</p>
+<p>The <code>[layout]</code> table names the directories. A project may use its own tree, and the same scripts still work. AKSDB, for example, keeps numbered directories:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[layout]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">registry</span> <span class="op">=</span> <span class="st">"03-registry"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">vocab</span> <span class="op">=</span> <span class="st">"05-vocab"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">data</span> <span class="op">=</span> <span class="st">"data"</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">scripts</span> <span class="op">=</span> <span class="st">"_scripts"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Directory <em>contents</em> and file names are the standard; directory names are configuration.</p>
+</section>
+<section id="registry" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="registry"><span class="header-section-number">4.3</span> <code>registry/</code></h2>
 <p>The <code>registry/</code> directory contains the standardized tables that define and populate the project registry.</p>
 <p>A useful rule is:</p>
 <blockquote class="blockquote">
@@ -304,23 +348,19 @@ ul.task-list li input[type="checkbox"] {
 <p>It is not a vocabulary. It is a standardized registry artifact whose columns are defined in the dictionary.</p>
 </section>
 </section>
-<section id="vocab" class="level2" data-number="4.3">
-<h2 data-number="4.3" class="anchored" data-anchor-id="vocab"><span class="header-section-number">4.3</span> <code>vocab/</code></h2>
+<section id="vocab" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="vocab"><span class="header-section-number">4.4</span> <code>vocab/</code></h2>
 <p>The <code>vocab/</code> directory contains controlled value sets used by registry fields.</p>
-<p>All files in this directory should conform to the header in <code>registry--vocab-schema.csv</code>.</p>
-<p>Examples include:</p>
+<p>Every file in it must conform to the header in <code>registry--vocab-schema.csv</code>.</p>
+<p><strong>The filename prefix says who owns the vocabulary:</strong></p>
 <ul>
-<li><code>registry-table-iid.csv</code>;</li>
-<li><code>content-domains.csv</code>;</li>
-<li><code>release-status.csv</code>;</li>
-<li><code>role-schema.csv</code>;</li>
-<li><code>credit-roles.csv</code>;</li>
-<li><code>credit-contribution-degree.csv</code>.</li>
+<li><code>vocab--{name}.csv</code> — lab-standard vocabularies, kept byte-identical to the template in every project;</li>
+<li><code>{prefix}--vocab--{name}.csv</code> — vocabularies a project owns, where <code>prefix</code> is <code>[project] prefix</code> in <code>data-registry.toml</code> (e.g.&nbsp;<code>aksdb--vocab--texture.csv</code>).</li>
 </ul>
-<p>A vocabulary’s filename is descriptive; the standardized structure comes from the vocab schema.</p>
+<p>The lab-standard vocabularies in v0.2.0 are <code>vocab--registry-table-iid</code>, <code>vocab--content-domains</code>, <code>vocab--release-status</code>, <code>vocab--role-schema</code>, <code>vocab--credit-roles</code> and <code>vocab--credit-contribution-degree</code>.</p>
 </section>
-<section id="data" class="level2" data-number="4.4">
-<h2 data-number="4.4" class="anchored" data-anchor-id="data"><span class="header-section-number">4.4</span> <code>data/</code></h2>
+<section id="data" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="data"><span class="header-section-number">4.5</span> <code>data/</code></h2>
 <p>The <code>data/</code> directory contains acquired releases and derived material.</p>
 <pre class="text"><code>data/&lt;ds_iid&gt;/&lt;release_slug&gt;/</code></pre>
 <p>creates a direct mapping between registry identities and filesystem locations.</p>
@@ -334,30 +374,38 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <p>Projects may add additional derived directories, but raw acquisitions should remain immutable.</p>
 </section>
-<section id="scripts" class="level2" data-number="4.5">
-<h2 data-number="4.5" class="anchored" data-anchor-id="scripts"><span class="header-section-number">4.5</span> <code>scripts/</code></h2>
-<p>Core scripts implement repeatable registry operations.</p>
-<p>The shared standard should keep only genuinely generic tools here. Highly source-specific tooling can live in project repositories or an optional utilities area.</p>
-<p>Core examples:</p>
+<section id="scripts" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="scripts"><span class="header-section-number">4.6</span> <code>scripts/</code></h2>
+<p>Core scripts implement repeatable registry operations. They are standard-library Python and projects copy them unmodified, so a project can state exactly which template version it runs:</p>
 <ul>
-<li>mint dataset, release, and party identifiers;</li>
-<li>create and verify manifests;</li>
-<li>validate registry CSVs against the dictionary;</li>
-<li>validate foreign keys and vocabularies.</li>
+<li><code>registry_paths.py</code> — root discovery, layout, and project-relative paths;</li>
+<li><code>mint_ids.py</code> — mint dataset, release, party and role-assignment identifiers, refusing duplicates;</li>
+<li><code>manifest.py</code> — create and verify SHA-256 manifests;</li>
+<li><code>validate_registry.py</code> — validate the registry, its dictionaries and every vocabulary;</li>
+<li><code>build_field_tables.py</code> — regenerate the handbook’s field tables from the dictionary.</li>
 </ul>
+<p>Source-specific tooling (database extraction, field inventories, harmonization) belongs in project repositories. A project validator can import <code>validate_registry.run()</code> and add its own checks.</p>
 </section>
-<section id="docs" class="level2" data-number="4.6">
-<h2 data-number="4.6" class="anchored" data-anchor-id="docs"><span class="header-section-number">4.6</span> <code>docs/</code></h2>
-<p>The <code>docs/</code> directory contains this Quarto-ready handbook.</p>
-<p>The documentation explains the standard, but does not replace the machine-readable registry.</p>
+<section id="markdowns-and-docs" class="level2" data-number="4.7">
+<h2 data-number="4.7" class="anchored" data-anchor-id="markdowns-and-docs"><span class="header-section-number">4.7</span> <code>markdowns/</code> and <code>docs/</code></h2>
+<p><code>markdowns/</code> holds the Quarto source of this handbook; <code>docs/</code> holds the rendered book.</p>
+<p>The documentation explains the standard, but does not replace the machine-readable registry. Field tables in the handbook are generated from the dictionary, never typed by hand.</p>
 </section>
-<section id="separate-glossary-repository" class="level2" data-number="4.7">
-<h2 data-number="4.7" class="anchored" data-anchor-id="separate-glossary-repository"><span class="header-section-number">4.7</span> Separate glossary repository</h2>
+<section id="project-dictionaries" class="level2" data-number="4.8">
+<h2 data-number="4.8" class="anchored" data-anchor-id="project-dictionaries"><span class="header-section-number">4.8</span> Project dictionaries</h2>
+<p>A project may define its own artifacts (a scientific schema, curation files) with a <strong>project dictionary</strong>: a second file using exactly the same columns as <code>registry--dictionary.csv</code>, named in <code>data-registry.toml</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[registry]</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">project_dictionary</span> <span class="op">=</span> <span class="st">"aksdb--dictionary.csv"</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">project_table_vocab</span> <span class="op">=</span> <span class="st">"aksdb--vocab--artifact-types"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>validate_registry.py</code> checks the project dictionary’s structure; the project’s own validator checks the files it describes. A project dictionary may not redefine the lab registry tables.</p>
+</section>
+<section id="separate-glossary-repository" class="level2" data-number="4.9">
+<h2 data-number="4.9" class="anchored" data-anchor-id="separate-glossary-repository"><span class="header-section-number">4.9</span> Separate glossary repository</h2>
 <p>The shared lab glossary is maintained independently because it has a different lifecycle from project registries.</p>
 <p>Projects can link to the glossary repository in documentation without copying all glossary content into each registry. This avoids divergent definitions and allows terms to evolve through one shared Git history.</p>
 </section>
-<section id="dependency-model" class="level2" data-number="4.8">
-<h2 data-number="4.8" class="anchored" data-anchor-id="dependency-model"><span class="header-section-number">4.8</span> Dependency model</h2>
+<section id="dependency-model" class="level2" data-number="4.10">
+<h2 data-number="4.10" class="anchored" data-anchor-id="dependency-model"><span class="header-section-number">4.10</span> Dependency model</h2>
 <p>The architecture can be summarized as:</p>
 <pre class="text"><code>registry--dictionary.csv
         │
@@ -367,7 +415,10 @@ ul.task-list li input[type="checkbox"] {
         ├── defines itself
         └── defines registry--vocab-schema.csv
                               │
-                              └── constrains every CSV in vocab/</code></pre>
+                              └── constrains every CSV in vocab/
+
+&lt;prefix&gt;--dictionary.csv (optional, same columns)
+        └── defines a project's own artifacts</code></pre>
 <p>Project-specific scientific data structures sit outside this core and can build on it without changing the shared registry standard.</p>
 
 

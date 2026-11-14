@@ -12,7 +12,7 @@
 ## Recommended repository tree
 ```text
 project/
-├── data-registry.toml
+├── data-registry.toml          # marker + configuration
 ├── README.md
 ├── registry/
 │   ├── registry--packages.csv
@@ -20,15 +20,18 @@ project/
 │   ├── registry--parties.csv
 │   └── registry--party-roles.csv
 ├── vocab/
-│   ├── vocab--table-iid.csv
+│   ├── vocab--registry-table-iid.csv
 │   ├── vocab--release-status.csv
 │   ├── vocab--content-domains.csv
-│   └── vocab--role-schema.csv
+│   ├── vocab--role-schema.csv
+│   ├── vocab--credit-roles.csv
+│   └── vocab--credit-contribution-degree.csv
 ├── scripts/
+│   ├── registry_paths.py
 │   ├── mint_ids.py
 │   ├── manifest.py
 │   ├── validate_registry.py
-│   └── build_glossary.py
+│   └── build_field_tables.py
 ├── data/
 │   └── <ds_iid>/
 │       └── <release_slug>/

@@ -19,45 +19,10 @@ but different:
 
 ## Field reference
 
-| Field | Required | Type/domain | Meaning |
-| --- | --- | --- | --- |
-| dataset_id | yes | string / UUIDv4 | Stable opaque identifier for the dataset concept. Copied unchanged to every release row for that dataset. |
-| ds_iid | yes | string / IID | Stable human-readable dataset identifier in lowercase kebab-case. Immutable and never reused. |
-| release_id | conditional | string / UUIDv7 | Opaque identifier for a specific acquired release or snapshot. Required for a registered release. |
-| release_slug | conditional | string / pattern | Human-readable release identifier: `{ds_iid}--ingYYYYMMDD--rNNN`. |
-| title | yes | free text | Human-readable title for this dataset release. Prefer source-provided wording when available. |
-| abstract | yes | free text | Concise description of the content and scope of the release. |
-| purpose | no | free text | Why the source dataset was created or why it is being incorporated into the project. |
-| source_org | yes | free text | Organization primarily responsible for the source delivery or source system. |
-| source_citation | yes | free text | Citation or provenance statement describing the source of this release. |
-| landing_page_url | no | URL/text | Public or internal landing page for the source dataset when one exists. |
-| doi | no | identifier/text | DOI associated with the source dataset or release, if applicable. |
-| eml_package_id | no | identifier/text | EML package identifier when the source uses Ecological Metadata Language. |
-| repo_scope | no | free text / controlled later | Repository or archive system in which the source object is registered. |
-| repo_identifier | no | free text | Identifier assigned by the source repository or archive. |
-| repo_revision | no | free text | Revision/version identifier used by the source repository. |
-| coverage_start | conditional | date/datetime | Beginning of the temporal coverage represented by the data, when applicable. |
-| coverage_end | conditional | date/datetime | End of temporal coverage represented by the data, when applicable. |
-| published_date | no | date | Date the source release was published, when known. |
-| ingest_date | conditional | date | Date this release entered the local registry/workflow. Drives the readable release slug. |
-| geo_description | conditional | free text | Human-readable spatial coverage description. |
-| west | no | float | Western longitude/bounding coordinate when a bounding box is useful. |
-| east | no | float | Eastern longitude/bounding coordinate. |
-| south | no | float | Southern latitude/bounding coordinate. |
-| north | no | float | Northern latitude/bounding coordinate. |
-| spatial_reference | no | free text | Spatial reference system or coordinate reference description when applicable. |
-| content_domains | conditional | vocab / multivalue | High-level content categories governed by `vocab/content-domains.csv`. Multiple values use an unpadded pipe. |
-| license | conditional | free text | Formal license governing reuse, if stated. |
-| intellectual_rights | conditional | free text | Rights, restrictions, data-sharing conditions, or intellectual-property notes not captured by `license`. |
-| methods_summary | conditional | free text | Brief summary of how the source data were collected or generated. |
-| processing_summary | conditional | free text | Brief summary of transformations already applied before or during ingest. |
-| upstream_release_ids | no | multivalue IDs | Release IDs that are direct ancestors or upstream inputs. Do not use merely to indicate thematic similarity. |
-| file_manifest_path | conditional | project-relative path | Path to the release manifest. Use a project-relative POSIX path. |
-| manifest_sha256 | conditional | SHA-256 hex | SHA-256 digest of the manifest file itself. |
-| file_count | conditional | integer | Number of files represented by the manifest. |
-| total_bytes | conditional | integer | Total byte size of all files represented by the manifest. |
-| release_status | yes | vocab | Lifecycle/registration status governed by `vocab/release-status.csv`. |
-| notes | no | free text | Curator notes, caveats, unresolved issues, and contextual information that do not fit another field. |
+The table below is generated from `registry--dictionary.csv`. **Required from** names the
+`release_status` at which a conditional column must be filled (see *Release status*).
+
+{{< include _fields-packages.md >}}
 
 ## Dataset-level vs. release-level metadata
 
@@ -126,7 +91,8 @@ Do not invent a bounding box from a vague place name merely to fill four fields.
 
 ## Rights
 
-`license` records a formal license when one exists.
+`license` records a formal license when one exists, as an SPDX identifier where one applies
+(`CC-BY-4.0`, `OGL-Canada-2.0`).
 
 `intellectual_rights` captures broader restrictions or conditions such as:
 
@@ -136,7 +102,8 @@ Do not invent a bounding box from a vague place name merely to fill four fields.
 - source-agency conditions;
 - uncertainty about rights.
 
-If rights are unclear, document that uncertainty.
+The null states carry real meaning here: **blank** = rights not yet requested; **`unk`** = requested,
+but the source cannot say. Both become errors once a release reaches `published`.
 
 ## Methods and processing
 
@@ -167,9 +134,35 @@ Do not hand-calculate them when the manifest script is available.
 
 ## Release status
 
-`release_status` is controlled by `vocab/release-status.csv`.
+`release_status` is controlled by `vocab/vocab--release-status.csv`. The stages run in order:
 
-The status vocabulary should express the local registration/curation workflow. A status such as `registered` should have a precise definition—for example, required metadata completed, raw release preserved, manifest generated, and required relationships validated.
+```text
+registered → acquired → extracted → inventoried → triaged → annotated → mapped → harmonized → published
+```
+
+plus two states outside the sequence: `superseded` (kept for reproducibility, not re-curated) and
+`on-hold` (paused; record the stage reached and the reason in `notes`).
+
+**Stage gating.** Each conditional column may name, in the dictionary's `required_from_status`, the
+stage from which a blank becomes an error. For example, the integrity fields are required from
+`acquired`, `methods_summary` from `extracted`, coverage from `inventoried`, `content_domains` from
+`triaged`, and `license` from `published`. A newly registered release is therefore not reported as
+broken for lacking what it cannot have yet.
+
+## Content domains
+
+`content_domains` tags the **subject** of the data a release contains, including content the project
+does not use yet, so deferred material can be found again. Rules:
+
+- tag the subject, never the method or the file format (`soil-carbon`, not `laboratory`);
+- tag the most specific terms that apply; tag a parent alone only when no child fits;
+- overlapping tags are expected: the vocabulary exists for searching, not as a strict partition.
+
+```text
+soil-morphology|soil-measuredproperties|soil-carbon|soil-radiocarbon|permafrost-activelayer|vegetation
+```
+
+Searching for a parent term (`soil`) also finds releases tagged with its children.
 
 ## Notes are important
 

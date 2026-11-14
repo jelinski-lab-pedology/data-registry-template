@@ -4,47 +4,54 @@ The registry standard is intentionally usable without a database server. Small c
 
 ## Core generic tools
 
+All core tools are standard-library Python 3.8+, find the project root through `registry_paths.py`,
+and read the directory layout from `data-registry.toml`.
+
+### `registry_paths.py`
+
+Root discovery, layout, and project-relative POSIX paths. Every other script imports it.
+`python scripts/registry_paths.py` prints the resolved layout as a self-check.
+
 ### `mint_ids.py`
 
-Purpose:
-
-- mint dataset IDs/IIDs;
-- mint release IDs/slugs;
-- mint party IDs/IIDs.
-
-Typical use:
+Mints dataset, release, party and role-assignment identifiers, and refuses duplicates already in the
+registry:
 
 ```bash
-python scripts/mint_ids.py dataset kenai-wetlands
+python scripts/mint_ids.py concept kenai-wetlands                 # alias: dataset
 python scripts/mint_ids.py release kenai-wetlands <dataset-id> --ingest 2026-09-15 --rev 1
 python scripts/mint_ids.py party jane-smith
+python scripts/mint_ids.py uuid4                                  # e.g. role_assignment_id
 ```
 
 IDs should be minted by the tool rather than typed manually.
 
 ### `manifest.py`
 
-Purpose:
+Hashes a frozen raw release into a deterministic SHA-256 manifest, prints the four integrity fields
+with a **project-relative** `file_manifest_path`, and verifies a release later:
 
-- walk a frozen raw release;
-- compute SHA-256 for each file;
-- produce a deterministic manifest;
-- report manifest hash, file count, and bytes.
-
-The full production version should record project-relative paths and support verification.
+```bash
+python scripts/manifest.py --ds-iid kenai-wetlands --release-slug kenai-wetlands--ing20260915--r001
+python scripts/manifest.py --ds-iid kenai-wetlands --release-slug kenai-wetlands--ing20260915--r001 --check
+```
 
 ### `validate_registry.py`
 
-Purpose:
+Validates the registry, the dictionaries and every vocabulary (see *Validation and review*). Exit
+code 0 = clean, 1 = errors, 2 = could not run. Run it before every commit.
 
-- compare CSV headers to the dictionary;
-- enforce required fields;
-- validate enums and vocabularies;
-- check foreign keys;
-- enforce path and identifier conventions;
-- eventually implement conditional role-schema validation.
+A project validator can build on it:
 
-Validation should be run before registry changes are merged.
+```python
+from validate_registry import Report, run, check_rows
+rep = Report(); ctx = run(project_root(), rep)   # registry layer
+# ... project-specific checks using ctx["project_spec"], ctx["vocabs"], ctx["packages"] ...
+```
+
+### `build_field_tables.py`
+
+Regenerates the handbook's field-reference tables from the dictionary. Run it before rendering.
 
 ## Optional/source-specific tools
 
@@ -96,9 +103,8 @@ optional:
 
 ## Running scripts from anywhere
 
-A mature template should include shared path-resolution logic so tools can locate the project root regardless of the current working directory.
-
-Registry paths should always be written relative to the project root.
+`registry_paths.py` locates the project root by walking up to `data-registry.toml`, so every tool runs
+from any directory inside a project. Registry paths are always written relative to the project root.
 
 ## Reproducibility
 

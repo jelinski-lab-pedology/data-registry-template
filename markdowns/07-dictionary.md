@@ -27,27 +27,14 @@ vocab-schema
 The value of `table_iid` is governed by:
 
 ```text
-vocab/registry-table-iid.csv
+vocab/vocab--registry-table-iid.csv
 ```
 
 This creates a direct one-to-one mapping between standardized registry artifacts and dictionary table identifiers.
 
 ## Dictionary field reference
 
-| Field | Required | Type/domain | Meaning |
-| --- | --- | --- | --- |
-| table_iid | yes | vocab | Canonical registry table/artifact identifier. Governed by `vocab/registry-table-iid.csv`. |
-| column_iid | yes | pattern | Exact machine-readable column name as it appears in the CSV header. |
-| column_label | yes | free text | Human-readable label for the column. |
-| ordinal | yes | integer | One-based column position in the physical CSV. |
-| required | yes | enum | Requirement state such as `yes`, `no`, or `conditional`. |
-| storage_type | yes | enum | Expected physical/storage type, e.g. string, integer, float, datetime. |
-| value_domain_type | yes | enum | How legal values are constrained: `free_text`, `enum`, `vocab`, `range`, or `pattern`. |
-| allowed_values | conditional | free text | Inline values, regular expression, or range expression when the constraint is stored directly. |
-| vocab_ref | conditional | path/filename | Vocabulary file used when `value_domain_type=vocab`. |
-| null_tokens | yes | free text | Allowed null semantics for the field. Registry convention distinguishes blank, `nap`, `unk`, and dictionary-only `none`. |
-| description | yes | free text | Normative definition of the field and how it should be interpreted. |
-| notes | no | free text | Additional implementation guidance, examples, or caveats. |
+{{< include _fields-dictionary.md >}}
 
 ## Self-description
 
@@ -90,8 +77,11 @@ The legal values come from a maintained vocabulary file referenced in `vocab_ref
 Example:
 
 ```text
-vocab_ref = release-status.csv
+vocab_ref = vocab--release-status
 ```
+
+`vocab_ref` is the vocabulary's filename **stem**, or `registry--packages` / `registry--parties`
+for a reference to a registry record (a `ds_iid`, `release_slug` or `party_iid`).
 
 ### `pattern`
 
@@ -107,7 +97,14 @@ Useful for:
 
 ### `range`
 
-The value must fall within a numeric or ordinal range.
+The value must fall within a numeric range, written `lo..hi`; either bound may be omitted (`0..`).
+
+## Stage gating: `required_from_status`
+
+A `conditional` column may name a `release_status` in `required_from_status`. From that stage on, a
+blank value is an error; before it, blank is a legitimate work-in-progress state. Conditions that are
+not about stage ("required when `type = person`") are described in `notes` and checked by the
+validator's table-specific rules.
 
 ## Inline lists
 
@@ -149,7 +146,8 @@ Example: publication date known to exist but not recoverable from available docu
 
 ### `none`
 
-Used in the dictionary to mean that a field is not permitted to be null.
+Used in the dictionary's `null_tokens` column to mean that a field is not permitted to be null.
+Otherwise `null_tokens` lists the legal states, pipe-delimited: `blank`, `nap`, `unk`.
 
 Do not use ad hoc null strings such as:
 
@@ -181,10 +179,11 @@ A dictionary change should never be treated as a casual spreadsheet edit.
 
 ## `registry--vocab-schema.csv`
 
-The vocabulary schema is a standardized registry artifact and should therefore be represented in the dictionary under:
+The vocabulary schema is a standardized registry artifact, so its 16 column definitions are rows of
+the main dictionary under `table_iid = vocab-schema`.
 
-```text
-table_iid = vocab-schema
-```
+## Project dictionaries
 
-The 16 vocabulary-field definition rows belong inside the main dictionary. A separate `dictionary--vocab-fields.csv` is useful only as a development fragment and should not be the canonical source once those rows have been merged.
+A project may add a second dictionary for its own artifacts, with exactly the same columns. Its
+`table_iid` values come from the project's table vocabulary, not `vocab--registry-table-iid`, and it
+may not redefine the registry tables. See *Repository architecture* for the configuration.

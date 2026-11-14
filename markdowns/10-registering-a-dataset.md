@@ -35,7 +35,7 @@ When uncertain, document the uncertainty before minting duplicate concepts.
 For a new dataset:
 
 ```bash
-python scripts/mint_ids.py dataset my-dataset
+python scripts/mint_ids.py concept my-dataset        # 'dataset' also works
 ```
 
 For a release:
@@ -49,6 +49,8 @@ For a new party:
 ```bash
 python scripts/mint_ids.py party jane-smith
 ```
+
+The script refuses to mint a `ds_iid`, `release_slug` or `party_iid` that already exists in the registry.
 
 Do not ask an LLM to invent UUIDs in prose when the project script is available.
 

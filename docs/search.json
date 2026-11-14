@@ -4,7 +4,7 @@
     "href": "index.html",
     "title": "Jelinski Pedology Group Data Registry Handbook",
     "section": "",
-    "text": "1 Lab Data Registry\nThe Lab Data Registry is a standardized, machine-readable system for documenting datasets that enter research projects in the lab. Its purpose is to make the identity, provenance, content, rights, integrity, and human contributions associated with a dataset explicit before the data are harmonized, analyzed, or transformed.\nThe registry is designed for projects that combine heterogeneous data from multiple sources. Each project can maintain its own populated registry while using the same shared structure, conventions, vocabularies, identifiers, and validation rules.",
+    "text": "1 Lab Data Registry\nRegistry standard version 0.2.0 (2026-11-14). Changes are listed in CHANGELOG.md at the repository root.\nThe Lab Data Registry is a standardized, machine-readable system for documenting datasets that enter research projects in the lab. Its purpose is to make the identity, provenance, content, rights, integrity, and human contributions associated with a dataset explicit before the data are harmonized, analyzed, or transformed.\nThe registry is designed for projects that combine heterogeneous data from multiple sources. Each project can maintain its own populated registry while using the same shared structure, conventions, vocabularies, identifiers, and validation rules.",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Lab Data Registry</span>"
     ]
@@ -224,7 +224,7 @@
     "href": "03-repository-architecture.html",
     "title": "4  Repository architecture",
     "section": "",
-    "text": "4.1 Recommended project tree\nThe lab-wide template uses descriptive directories without numeric prefixes:\nThe lab glossary lives in a separate repository and is not part of this project tree.",
+    "text": "4.1 Recommended project tree\nThe template’s default tree uses descriptive directories without numeric prefixes:\nThe lab glossary lives in a separate repository and is not part of this project tree.",
     "crumbs": [
       "<span class='chapter-number'>4</span>  <span class='chapter-title'>Repository architecture</span>"
     ]
@@ -234,7 +234,17 @@
     "href": "03-repository-architecture.html#recommended-project-tree",
     "title": "4  Repository architecture",
     "section": "",
-    "text": "project/\n├── README.md\n├── project.toml                  # optional project marker/configuration\n├── registry/\n│   ├── registry--packages.csv\n│   ├── registry--parties.csv\n│   ├── registry--party-roles.csv\n│   ├── registry--dictionary.csv\n│   └── registry--vocab-schema.csv\n├── vocab/\n│   ├── registry-table-iid.csv\n│   ├── content-domains.csv\n│   ├── release-status.csv\n│   ├── role-schema.csv\n│   ├── credit-roles.csv\n│   ├── credit-contribution-degree.csv\n│   └── ...\n├── data/\n│   └── &lt;ds_iid&gt;/\n│       └── &lt;release_slug&gt;/\n│           ├── raw/\n│           ├── extracted/\n│           ├── reference/\n│           └── &lt;release_slug&gt;.sha256\n├── scripts/\n│   ├── mint_ids.py\n│   ├── manifest.py\n│   ├── validate_registry.py\n│   └── ...\n└── docs/\n    ├── index.md\n    ├── 01-overview.md\n    └── ...",
+    "text": "project/\n├── README.md\n├── data-registry.toml            # project marker and configuration (required)\n├── registry/\n│   ├── registry--packages.csv\n│   ├── registry--parties.csv\n│   ├── registry--party-roles.csv\n│   ├── registry--dictionary.csv\n│   └── registry--vocab-schema.csv\n├── vocab/\n│   ├── vocab--registry-table-iid.csv\n│   ├── vocab--content-domains.csv\n│   ├── vocab--release-status.csv\n│   ├── vocab--role-schema.csv\n│   ├── vocab--credit-roles.csv\n│   ├── vocab--credit-contribution-degree.csv\n│   └── &lt;prefix&gt;--vocab--*.csv    # project-owned vocabularies, if any\n├── data/\n│   └── &lt;ds_iid&gt;/\n│       └── &lt;release_slug&gt;/\n│           ├── raw/\n│           ├── extracted/\n│           ├── reference/\n│           └── &lt;release_slug&gt;.sha256\n├── scripts/\n│   ├── registry_paths.py\n│   ├── mint_ids.py\n│   ├── manifest.py\n│   ├── validate_registry.py\n│   └── build_field_tables.py\n├── markdowns/                    # handbook source (Quarto)\n└── docs/                         # rendered handbook",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Repository architecture</span>"
+    ]
+  },
+  {
+    "objectID": "03-repository-architecture.html#configuring-the-layout",
+    "href": "03-repository-architecture.html#configuring-the-layout",
+    "title": "4  Repository architecture",
+    "section": "4.2 Configuring the layout",
+    "text": "4.2 Configuring the layout\ndata-registry.toml is both the project marker and its configuration. Scripts find the project root by walking up from the working directory until they find this file, so they run from anywhere inside a project.\nThe [layout] table names the directories. A project may use its own tree, and the same scripts still work. AKSDB, for example, keeps numbered directories:\n[layout]\nregistry = \"03-registry\"\nvocab = \"05-vocab\"\ndata = \"data\"\nscripts = \"_scripts\"\nDirectory contents and file names are the standard; directory names are configuration.",
     "crumbs": [
       "<span class='chapter-number'>4</span>  <span class='chapter-title'>Repository architecture</span>"
     ]
@@ -243,8 +253,8 @@
     "objectID": "03-repository-architecture.html#registry",
     "href": "03-repository-architecture.html#registry",
     "title": "4  Repository architecture",
-    "section": "4.2 registry/",
-    "text": "4.2 registry/\nThe registry/ directory contains the standardized tables that define and populate the project registry.\nA useful rule is:\n\nEvery standardized CSV in registry/ must be defined by registry--dictionary.csv.\n\nThe five canonical registry artifacts are:\n\nregistry--packages.csv\nDataset- and release-level descriptive metadata, provenance, coverage, rights, processing, integrity, and status.\n\n\nregistry--parties.csv\nStable identities for people and organizations referenced by the registry.\n\n\nregistry--party-roles.csv\nRelationships between parties and datasets/releases. One row should represent one role assertion.\n\n\nregistry--dictionary.csv\nField-level specification for all standardized registry tables, including itself and the vocabulary schema.\n\n\nregistry--vocab-schema.csv\nAn intentionally empty, header-only CSV that physically represents the common schema all vocabulary files must follow.\nIt is not a vocabulary. It is a standardized registry artifact whose columns are defined in the dictionary.",
+    "section": "4.3 registry/",
+    "text": "4.3 registry/\nThe registry/ directory contains the standardized tables that define and populate the project registry.\nA useful rule is:\n\nEvery standardized CSV in registry/ must be defined by registry--dictionary.csv.\n\nThe five canonical registry artifacts are:\n\nregistry--packages.csv\nDataset- and release-level descriptive metadata, provenance, coverage, rights, processing, integrity, and status.\n\n\nregistry--parties.csv\nStable identities for people and organizations referenced by the registry.\n\n\nregistry--party-roles.csv\nRelationships between parties and datasets/releases. One row should represent one role assertion.\n\n\nregistry--dictionary.csv\nField-level specification for all standardized registry tables, including itself and the vocabulary schema.\n\n\nregistry--vocab-schema.csv\nAn intentionally empty, header-only CSV that physically represents the common schema all vocabulary files must follow.\nIt is not a vocabulary. It is a standardized registry artifact whose columns are defined in the dictionary.",
     "crumbs": [
       "<span class='chapter-number'>4</span>  <span class='chapter-title'>Repository architecture</span>"
     ]
@@ -253,8 +263,8 @@
     "objectID": "03-repository-architecture.html#vocab",
     "href": "03-repository-architecture.html#vocab",
     "title": "4  Repository architecture",
-    "section": "4.3 vocab/",
-    "text": "4.3 vocab/\nThe vocab/ directory contains controlled value sets used by registry fields.\nAll files in this directory should conform to the header in registry--vocab-schema.csv.\nExamples include:\n\nregistry-table-iid.csv;\ncontent-domains.csv;\nrelease-status.csv;\nrole-schema.csv;\ncredit-roles.csv;\ncredit-contribution-degree.csv.\n\nA vocabulary’s filename is descriptive; the standardized structure comes from the vocab schema.",
+    "section": "4.4 vocab/",
+    "text": "4.4 vocab/\nThe vocab/ directory contains controlled value sets used by registry fields.\nEvery file in it must conform to the header in registry--vocab-schema.csv.\nThe filename prefix says who owns the vocabulary:\n\nvocab--{name}.csv — lab-standard vocabularies, kept byte-identical to the template in every project;\n{prefix}--vocab--{name}.csv — vocabularies a project owns, where prefix is [project] prefix in data-registry.toml (e.g. aksdb--vocab--texture.csv).\n\nThe lab-standard vocabularies in v0.2.0 are vocab--registry-table-iid, vocab--content-domains, vocab--release-status, vocab--role-schema, vocab--credit-roles and vocab--credit-contribution-degree.",
     "crumbs": [
       "<span class='chapter-number'>4</span>  <span class='chapter-title'>Repository architecture</span>"
     ]
@@ -263,8 +273,8 @@
     "objectID": "03-repository-architecture.html#data",
     "href": "03-repository-architecture.html#data",
     "title": "4  Repository architecture",
-    "section": "4.4 data/",
-    "text": "4.4 data/\nThe data/ directory contains acquired releases and derived material.\ndata/&lt;ds_iid&gt;/&lt;release_slug&gt;/\ncreates a direct mapping between registry identities and filesystem locations.\nA release directory may contain:\n\nraw/ — unchanged acquired files;\nextracted/ — machine-generated exports from source containers or databases;\nreference/ — documentation supplied with the release or curated reference material;\ncuration tables or inventories;\na manifest beside the directories it describes.\n\nProjects may add additional derived directories, but raw acquisitions should remain immutable.",
+    "section": "4.5 data/",
+    "text": "4.5 data/\nThe data/ directory contains acquired releases and derived material.\ndata/&lt;ds_iid&gt;/&lt;release_slug&gt;/\ncreates a direct mapping between registry identities and filesystem locations.\nA release directory may contain:\n\nraw/ — unchanged acquired files;\nextracted/ — machine-generated exports from source containers or databases;\nreference/ — documentation supplied with the release or curated reference material;\ncuration tables or inventories;\na manifest beside the directories it describes.\n\nProjects may add additional derived directories, but raw acquisitions should remain immutable.",
     "crumbs": [
       "<span class='chapter-number'>4</span>  <span class='chapter-title'>Repository architecture</span>"
     ]
@@ -273,18 +283,28 @@
     "objectID": "03-repository-architecture.html#scripts",
     "href": "03-repository-architecture.html#scripts",
     "title": "4  Repository architecture",
-    "section": "4.5 scripts/",
-    "text": "4.5 scripts/\nCore scripts implement repeatable registry operations.\nThe shared standard should keep only genuinely generic tools here. Highly source-specific tooling can live in project repositories or an optional utilities area.\nCore examples:\n\nmint dataset, release, and party identifiers;\ncreate and verify manifests;\nvalidate registry CSVs against the dictionary;\nvalidate foreign keys and vocabularies.",
+    "section": "4.6 scripts/",
+    "text": "4.6 scripts/\nCore scripts implement repeatable registry operations. They are standard-library Python and projects copy them unmodified, so a project can state exactly which template version it runs:\n\nregistry_paths.py — root discovery, layout, and project-relative paths;\nmint_ids.py — mint dataset, release, party and role-assignment identifiers, refusing duplicates;\nmanifest.py — create and verify SHA-256 manifests;\nvalidate_registry.py — validate the registry, its dictionaries and every vocabulary;\nbuild_field_tables.py — regenerate the handbook’s field tables from the dictionary.\n\nSource-specific tooling (database extraction, field inventories, harmonization) belongs in project repositories. A project validator can import validate_registry.run() and add its own checks.",
     "crumbs": [
       "<span class='chapter-number'>4</span>  <span class='chapter-title'>Repository architecture</span>"
     ]
   },
   {
-    "objectID": "03-repository-architecture.html#docs",
-    "href": "03-repository-architecture.html#docs",
+    "objectID": "03-repository-architecture.html#markdowns-and-docs",
+    "href": "03-repository-architecture.html#markdowns-and-docs",
     "title": "4  Repository architecture",
-    "section": "4.6 docs/",
-    "text": "4.6 docs/\nThe docs/ directory contains this Quarto-ready handbook.\nThe documentation explains the standard, but does not replace the machine-readable registry.",
+    "section": "4.7 markdowns/ and docs/",
+    "text": "4.7 markdowns/ and docs/\nmarkdowns/ holds the Quarto source of this handbook; docs/ holds the rendered book.\nThe documentation explains the standard, but does not replace the machine-readable registry. Field tables in the handbook are generated from the dictionary, never typed by hand.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Repository architecture</span>"
+    ]
+  },
+  {
+    "objectID": "03-repository-architecture.html#project-dictionaries",
+    "href": "03-repository-architecture.html#project-dictionaries",
+    "title": "4  Repository architecture",
+    "section": "4.8 Project dictionaries",
+    "text": "4.8 Project dictionaries\nA project may define its own artifacts (a scientific schema, curation files) with a project dictionary: a second file using exactly the same columns as registry--dictionary.csv, named in data-registry.toml:\n[registry]\nproject_dictionary = \"aksdb--dictionary.csv\"\nproject_table_vocab = \"aksdb--vocab--artifact-types\"\nvalidate_registry.py checks the project dictionary’s structure; the project’s own validator checks the files it describes. A project dictionary may not redefine the lab registry tables.",
     "crumbs": [
       "<span class='chapter-number'>4</span>  <span class='chapter-title'>Repository architecture</span>"
     ]
@@ -293,8 +313,8 @@
     "objectID": "03-repository-architecture.html#separate-glossary-repository",
     "href": "03-repository-architecture.html#separate-glossary-repository",
     "title": "4  Repository architecture",
-    "section": "4.7 Separate glossary repository",
-    "text": "4.7 Separate glossary repository\nThe shared lab glossary is maintained independently because it has a different lifecycle from project registries.\nProjects can link to the glossary repository in documentation without copying all glossary content into each registry. This avoids divergent definitions and allows terms to evolve through one shared Git history.",
+    "section": "4.9 Separate glossary repository",
+    "text": "4.9 Separate glossary repository\nThe shared lab glossary is maintained independently because it has a different lifecycle from project registries.\nProjects can link to the glossary repository in documentation without copying all glossary content into each registry. This avoids divergent definitions and allows terms to evolve through one shared Git history.",
     "crumbs": [
       "<span class='chapter-number'>4</span>  <span class='chapter-title'>Repository architecture</span>"
     ]
@@ -303,8 +323,8 @@
     "objectID": "03-repository-architecture.html#dependency-model",
     "href": "03-repository-architecture.html#dependency-model",
     "title": "4  Repository architecture",
-    "section": "4.8 Dependency model",
-    "text": "4.8 Dependency model\nThe architecture can be summarized as:\nregistry--dictionary.csv\n        │\n        ├── defines registry--packages.csv\n        ├── defines registry--parties.csv\n        ├── defines registry--party-roles.csv\n        ├── defines itself\n        └── defines registry--vocab-schema.csv\n                              │\n                              └── constrains every CSV in vocab/\nProject-specific scientific data structures sit outside this core and can build on it without changing the shared registry standard.",
+    "section": "4.10 Dependency model",
+    "text": "4.10 Dependency model\nThe architecture can be summarized as:\nregistry--dictionary.csv\n        │\n        ├── defines registry--packages.csv\n        ├── defines registry--parties.csv\n        ├── defines registry--party-roles.csv\n        ├── defines itself\n        └── defines registry--vocab-schema.csv\n                              │\n                              └── constrains every CSV in vocab/\n\n&lt;prefix&gt;--dictionary.csv (optional, same columns)\n        └── defines a project's own artifacts\nProject-specific scientific data structures sit outside this core and can build on it without changing the shared registry standard.",
     "crumbs": [
       "<span class='chapter-number'>4</span>  <span class='chapter-title'>Repository architecture</span>"
     ]
@@ -334,7 +354,7 @@
     "href": "04-packages.html#field-reference",
     "title": "5  Packages: datasets and releases",
     "section": "5.2 Field reference",
-    "text": "5.2 Field reference\n\n\n\n\n\n\n\n\n\nField\nRequired\nType/domain\nMeaning\n\n\n\n\ndataset_id\nyes\nstring / UUIDv4\nStable opaque identifier for the dataset concept. Copied unchanged to every release row for that dataset.\n\n\nds_iid\nyes\nstring / IID\nStable human-readable dataset identifier in lowercase kebab-case. Immutable and never reused.\n\n\nrelease_id\nconditional\nstring / UUIDv7\nOpaque identifier for a specific acquired release or snapshot. Required for a registered release.\n\n\nrelease_slug\nconditional\nstring / pattern\nHuman-readable release identifier: {ds_iid}--ingYYYYMMDD--rNNN.\n\n\ntitle\nyes\nfree text\nHuman-readable title for this dataset release. Prefer source-provided wording when available.\n\n\nabstract\nyes\nfree text\nConcise description of the content and scope of the release.\n\n\npurpose\nno\nfree text\nWhy the source dataset was created or why it is being incorporated into the project.\n\n\nsource_org\nyes\nfree text\nOrganization primarily responsible for the source delivery or source system.\n\n\nsource_citation\nyes\nfree text\nCitation or provenance statement describing the source of this release.\n\n\nlanding_page_url\nno\nURL/text\nPublic or internal landing page for the source dataset when one exists.\n\n\ndoi\nno\nidentifier/text\nDOI associated with the source dataset or release, if applicable.\n\n\neml_package_id\nno\nidentifier/text\nEML package identifier when the source uses Ecological Metadata Language.\n\n\nrepo_scope\nno\nfree text / controlled later\nRepository or archive system in which the source object is registered.\n\n\nrepo_identifier\nno\nfree text\nIdentifier assigned by the source repository or archive.\n\n\nrepo_revision\nno\nfree text\nRevision/version identifier used by the source repository.\n\n\ncoverage_start\nconditional\ndate/datetime\nBeginning of the temporal coverage represented by the data, when applicable.\n\n\ncoverage_end\nconditional\ndate/datetime\nEnd of temporal coverage represented by the data, when applicable.\n\n\npublished_date\nno\ndate\nDate the source release was published, when known.\n\n\ningest_date\nconditional\ndate\nDate this release entered the local registry/workflow. Drives the readable release slug.\n\n\ngeo_description\nconditional\nfree text\nHuman-readable spatial coverage description.\n\n\nwest\nno\nfloat\nWestern longitude/bounding coordinate when a bounding box is useful.\n\n\neast\nno\nfloat\nEastern longitude/bounding coordinate.\n\n\nsouth\nno\nfloat\nSouthern latitude/bounding coordinate.\n\n\nnorth\nno\nfloat\nNorthern latitude/bounding coordinate.\n\n\nspatial_reference\nno\nfree text\nSpatial reference system or coordinate reference description when applicable.\n\n\ncontent_domains\nconditional\nvocab / multivalue\nHigh-level content categories governed by vocab/content-domains.csv. Multiple values use an unpadded pipe.\n\n\nlicense\nconditional\nfree text\nFormal license governing reuse, if stated.\n\n\nintellectual_rights\nconditional\nfree text\nRights, restrictions, data-sharing conditions, or intellectual-property notes not captured by license.\n\n\nmethods_summary\nconditional\nfree text\nBrief summary of how the source data were collected or generated.\n\n\nprocessing_summary\nconditional\nfree text\nBrief summary of transformations already applied before or during ingest.\n\n\nupstream_release_ids\nno\nmultivalue IDs\nRelease IDs that are direct ancestors or upstream inputs. Do not use merely to indicate thematic similarity.\n\n\nfile_manifest_path\nconditional\nproject-relative path\nPath to the release manifest. Use a project-relative POSIX path.\n\n\nmanifest_sha256\nconditional\nSHA-256 hex\nSHA-256 digest of the manifest file itself.\n\n\nfile_count\nconditional\ninteger\nNumber of files represented by the manifest.\n\n\ntotal_bytes\nconditional\ninteger\nTotal byte size of all files represented by the manifest.\n\n\nrelease_status\nyes\nvocab\nLifecycle/registration status governed by vocab/release-status.csv.\n\n\nnotes\nno\nfree text\nCurator notes, caveats, unresolved issues, and contextual information that do not fit another field.",
+    "text": "5.2 Field reference\nThe table below is generated from registry--dictionary.csv. Required from names the release_status at which a conditional column must be filled (see Release status).\n\n\n\n\n\n\n\n\n\n\n\n\n\n#\nField\nRequired\nRequired from\nDomain\nNulls\nMeaning\n\n\n\n\n1\ndataset_id\nyes\n\npattern\nnone\nOpaque UUIDv4 identifying the dataset concept. Minted once per dataset and copied onto every release row.\n\n\n2\nds_iid\nyes\n\npattern\nnone\nHuman-readable dataset identifier. Immutable, globally unique, never reused.\n\n\n3\nrelease_id\nconditional\nacquired\npattern\nblank|nap\nOpaque UUIDv7 identifying one acquired release. The ingest date is embedded at 00:00 UTC, so releases sort chronologically. Blank is legal only for a reserved dataset concept with release_status = registered and no release yet acquired.\n\n\n4\nrelease_slug\nconditional\nacquired\npattern\nblank|nap\nReadable release identifier: {ds_iid}–ing{YYYYMMDD}–r{NNN}. Blank is legal only for a reserved dataset concept with release_status = registered and no release yet acquired.\n\n\n5\ntitle\nyes\n\nfree text\nnone\nTitle of the dataset or release as the source names it.\n\n\n6\nabstract\nyes\n\nfree text\nnone\nWhat the dataset contains and why it exists.\n\n\n7\npurpose\nno\n\nfree text\nblank|nap|unk\nWhy the lab holds or uses this release.\n\n\n8\nsource_org\nyes\n\nfree text\nnap|unk\nOrganization or affiliation that produced or supplied the data.\n\n\n9\nsource_citation\nyes\n\nfree text\nnap|unk\nThe producer’s preferred citation, in the source’s own wording. Do not construct a citation where the source gives none; use unk.\n\n\n10\nlanding_page_url\nno\n\nfree text\nblank|nap|unk\nPublic landing page, if one exists.\n\n\n11\ndoi\nno\n\nfree text\nblank|nap|unk\nDOI of this or a closely related public record. Use nap where snapshots are not independently published.\n\n\n12\neml_package_id\nno\n\nfree text\nblank|nap|unk\nIdentifier if published as an EML package.\n\n\n13\nrepo_scope\nno\n\nfree text\nblank|nap|unk\nRepository or platform holding a related record.\n\n\n14\nrepo_identifier\nno\n\nfree text\nblank|nap|unk\nIdentifier within repo_scope.\n\n\n15\nrepo_revision\nno\n\nfree text\nblank|nap|unk\nRevision or version within repo_scope.\n\n\n16\ncoverage_start\nconditional\ninventoried\npattern\nblank|nap|unk\nEarliest observation date. Partial ISO dates (YYYY, YYYY-MM) are legal and are not padded. Compute from the data with sentinel auditing, never a naive min/max.\n\n\n17\ncoverage_end\nconditional\ninventoried\npattern\nblank|nap|unk\nLatest observation date. Partial ISO dates (YYYY, YYYY-MM) are legal and are not padded. Compute from the data with sentinel auditing, never a naive min/max.\n\n\n18\npublished_date\nno\n\npattern\nblank|nap|unk\nDate the source published or supplied the release. Partial ISO dates are legal.\n\n\n19\ningest_date\nconditional\nacquired\npattern\nblank|nap|unk\nDate the lab received the release. Matches the date in release_slug and the timestamp embedded in release_id.\n\n\n20\ngeo_description\nconditional\ninventoried\nfree text\nblank|nap|unk\nProse description of spatial coverage.\n\n\n21\nwest\nno\n\nfloat -180..180\nblank|nap|unk\nWesternmost longitude, WGS84 decimal degrees. Compute from the data with sentinel auditing.\n\n\n22\neast\nno\n\nfloat -180..180\nblank|nap|unk\nEasternmost longitude, WGS84 decimal degrees. Compute from the data with sentinel auditing.\n\n\n23\nsouth\nno\n\nfloat -90..90\nblank|nap|unk\nSouthernmost latitude, WGS84 decimal degrees. Compute from the data with sentinel auditing.\n\n\n24\nnorth\nno\n\nfloat -90..90\nblank|nap|unk\nNorthernmost latitude, WGS84 decimal degrees. Compute from the data with sentinel auditing.\n\n\n25\nspatial_reference\nno\n\nfree text\nblank|nap|unk\nCRS or datum of the source coordinates.\n\n\n26\ncontent_domains\nconditional\ntriaged\nvocab vocab--content-domains\nblank|nap|unk\nPipe-delimited subject domains present in the release, including domains the project does not currently harmonize, so deferred content can be found again. Tag the most specific applicable terms; tag a parent alone only when no child fits. Overlapping tags are expected.\n\n\n27\nlicense\nconditional\npublished\nfree text\nblank|nap|unk\nReuse license (SPDX identifier where one applies) or concise reuse terms. Blank = rights not yet requested; unk = requested but undeterminable.\n\n\n28\nintellectual_rights\nconditional\npublished\nfree text\nblank|nap|unk\nFull rights and access statement, including unresolved restrictions.\n\n\n29\nmethods_summary\nconditional\nextracted\nfree text\nblank|nap|unk\nHow the source data were produced, with citations where the source gives them.\n\n\n30\nprocessing_summary\nconditional\nacquired\nfree text\nblank|nap|unk\nWhat the lab did to the delivery before or while registering it, including extraction. Registration performs no harmonization.\n\n\n31\nupstream_release_ids\nno\n\nfree text\nblank|nap|unk\nPipe-delimited release_id values this release supersedes, derives from, or builds on.\n\n\n32\nfile_manifest_path\nconditional\nacquired\nfree text\nblank|nap|unk\nPath to the release’s SHA-256 manifest, relative to the project root, POSIX separators. Must equal data/{ds_iid}/{release_slug}/{release_slug}.sha256.\n\n\n33\nmanifest_sha256\nconditional\nacquired\npattern\nblank|nap|unk\nSHA-256 of the manifest file itself, making the registry self-verifying.\n\n\n34\nfile_count\nconditional\nacquired\ninteger 0..\nblank|nap|unk\nNumber of files covered by the manifest. Covers raw/ only, so a single-database delivery legitimately reads 1.\n\n\n35\ntotal_bytes\nconditional\nacquired\ninteger 0..\nblank|nap|unk\nSum of the sizes of the files covered by the manifest.\n\n\n36\nrelease_status\nyes\n\nvocab vocab--release-status\nnone\nHow far curation has progressed for this release. Governs which conditional columns are required (see required_from_status). Set to registered when the row is created; advance as each stage completes.\n\n\n37\nnotes\nno\n\nfree text\nblank|nap|unk\nAnything a future curator needs to know.",
     "crumbs": [
       "<span class='chapter-number'>5</span>  <span class='chapter-title'>Packages: datasets and releases</span>"
     ]
@@ -404,7 +424,7 @@
     "href": "04-packages.html#rights",
     "title": "5  Packages: datasets and releases",
     "section": "5.9 Rights",
-    "text": "5.9 Rights\nlicense records a formal license when one exists.\nintellectual_rights captures broader restrictions or conditions such as:\n\nredistribution limitations;\nattribution requirements;\nagreements with collaborators;\nsource-agency conditions;\nuncertainty about rights.\n\nIf rights are unclear, document that uncertainty.",
+    "text": "5.9 Rights\nlicense records a formal license when one exists, as an SPDX identifier where one applies (CC-BY-4.0, OGL-Canada-2.0).\nintellectual_rights captures broader restrictions or conditions such as:\n\nredistribution limitations;\nattribution requirements;\nagreements with collaborators;\nsource-agency conditions;\nuncertainty about rights.\n\nThe null states carry real meaning here: blank = rights not yet requested; unk = requested, but the source cannot say. Both become errors once a release reaches published.",
     "crumbs": [
       "<span class='chapter-number'>5</span>  <span class='chapter-title'>Packages: datasets and releases</span>"
     ]
@@ -444,7 +464,17 @@
     "href": "04-packages.html#release-status",
     "title": "5  Packages: datasets and releases",
     "section": "5.13 Release status",
-    "text": "5.13 Release status\nrelease_status is controlled by vocab/release-status.csv.\nThe status vocabulary should express the local registration/curation workflow. A status such as registered should have a precise definition—for example, required metadata completed, raw release preserved, manifest generated, and required relationships validated.",
+    "text": "5.13 Release status\nrelease_status is controlled by vocab/vocab--release-status.csv. The stages run in order:\nregistered → acquired → extracted → inventoried → triaged → annotated → mapped → harmonized → published\nplus two states outside the sequence: superseded (kept for reproducibility, not re-curated) and on-hold (paused; record the stage reached and the reason in notes).\nStage gating. Each conditional column may name, in the dictionary’s required_from_status, the stage from which a blank becomes an error. For example, the integrity fields are required from acquired, methods_summary from extracted, coverage from inventoried, content_domains from triaged, and license from published. A newly registered release is therefore not reported as broken for lacking what it cannot have yet.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Packages: datasets and releases</span>"
+    ]
+  },
+  {
+    "objectID": "04-packages.html#content-domains",
+    "href": "04-packages.html#content-domains",
+    "title": "5  Packages: datasets and releases",
+    "section": "5.14 Content domains",
+    "text": "5.14 Content domains\ncontent_domains tags the subject of the data a release contains, including content the project does not use yet, so deferred material can be found again. Rules:\n\ntag the subject, never the method or the file format (soil-carbon, not laboratory);\ntag the most specific terms that apply; tag a parent alone only when no child fits;\noverlapping tags are expected: the vocabulary exists for searching, not as a strict partition.\n\nsoil-morphology|soil-measuredproperties|soil-carbon|soil-radiocarbon|permafrost-activelayer|vegetation\nSearching for a parent term (soil) also finds releases tagged with its children.",
     "crumbs": [
       "<span class='chapter-number'>5</span>  <span class='chapter-title'>Packages: datasets and releases</span>"
     ]
@@ -453,8 +483,8 @@
     "objectID": "04-packages.html#notes-are-important",
     "href": "04-packages.html#notes-are-important",
     "title": "5  Packages: datasets and releases",
-    "section": "5.14 Notes are important",
-    "text": "5.14 Notes are important\nThe notes field is not a dumping ground, but it is intentionally flexible.\nUse it for information that would otherwise be lost, such as:\n\npartial supersession;\nscope caveats;\npromises of follow-on deliveries that never arrived;\nconflicting dates;\nnaming mismatches between source systems;\nunresolved rights questions;\nknown limitations that should be revisited during harmonization.",
+    "section": "5.15 Notes are important",
+    "text": "5.15 Notes are important\nThe notes field is not a dumping ground, but it is intentionally flexible.\nUse it for information that would otherwise be lost, such as:\n\npartial supersession;\nscope caveats;\npromises of follow-on deliveries that never arrived;\nconflicting dates;\nnaming mismatches between source systems;\nunresolved rights questions;\nknown limitations that should be revisited during harmonization.",
     "crumbs": [
       "<span class='chapter-number'>5</span>  <span class='chapter-title'>Packages: datasets and releases</span>"
     ]
@@ -480,11 +510,11 @@
     ]
   },
   {
-    "objectID": "05-parties.html#target-field-reference",
-    "href": "05-parties.html#target-field-reference",
+    "objectID": "05-parties.html#field-reference",
+    "href": "05-parties.html#field-reference",
     "title": "6  Parties: people and organizations",
-    "section": "6.2 Target field reference",
-    "text": "6.2 Target field reference\n\n\n\n\n\n\n\n\n\nField\nRequired\nType/domain\nMeaning\n\n\n\n\nparty_id\nyes\nstring / UUIDv4\nStable opaque identifier for a person or organization.\n\n\nparty_iid\nyes\nstring / IID\nStable human-readable identifier in lowercase kebab-case; immutable and never reused.\n\n\ntype\nyes\nenum\nWhether the party is a person or organization.\n\n\ngiven_name\nconditional\nfree text\nGiven name for a person.\n\n\nmiddle_name\nno\nfree text\nMiddle name or initials for a person.\n\n\nsurname\nconditional\nfree text\nSurname/family name for a person.\n\n\norg_name\nconditional\nfree text\nOfficial or preferred organization name when the party is an organization.\n\n\nemail\nno\nfree text\nContact email when appropriate to record and share.\n\n\norcid\nno\nORCID pattern\nORCID identifier for a person when available.\n\n\norganization\nno\nfree text\nPrimary affiliation or organization for a person, when useful.\n\n\nnotes\nno\nfree text\nIdentity clarification, alternate forms, affiliation caveats, or other curation notes.\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nThe intended v1 schema removes role_default. Roles should not be treated as intrinsic properties of a party; context-specific contribution belongs in registry--party-roles.csv.",
+    "section": "6.2 Field reference",
+    "text": "6.2 Field reference\n\n\n\n\n\n\n\n\n\n\n\n\n\n#\nField\nRequired\nRequired from\nDomain\nNulls\nMeaning\n\n\n\n\n1\nparty_id\nyes\n\npattern\nnone\nOpaque UUIDv4 identifying one person or organization. Minted once, never reused; one per party lab-wide.\n\n\n2\nparty_iid\nyes\n\npattern\nnone\nHuman-readable immutable identifier used wherever a party is referenced (party-roles, curator columns).\n\n\n3\ntype\nyes\n\nenum: person, organization\nnone\nWhether the party is a person or an organization.\n\n\n4\ngiven_name\nconditional\n\nfree text\nblank|nap\nGiven (first) name. Required when type = person; nap when type = organization.\n\n\n5\nmiddle_name\nno\n\nfree text\nblank|nap\nMiddle name or initial.\n\n\n6\nsurname\nconditional\n\nfree text\nblank|nap\nFamily (last) name. Required when type = person; nap when type = organization.\n\n\n7\norg_name\nconditional\n\nfree text\nblank|nap\nThe party’s own name when the party is an organization. Required when type = organization; nap when type = person.\n\n\n8\nemail\nno\n\nfree text\nblank|nap|unk\nContact email where known and appropriate to record. Registry files may be published; record only addresses the party is content to share.\n\n\n9\norcid\nno\n\npattern\nblank|nap|unk\nORCID identifier as a full URL. Person parties only.\n\n\n10\norganization\nno\n\nfree text\nblank|nap|unk\nOrganizational affiliation of a person party. Distinct from org_name, which is the party’s own name when the party itself is an organization.\n\n\n11\nnotes\nno\n\nfree text\nblank|nap|unk\nCurator notes.\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nv0.2.0 removed role_default. A role is not a property of a party; context-specific contribution belongs in registry--party-roles.csv.",
     "crumbs": [
       "<span class='chapter-number'>6</span>  <span class='chapter-title'>Parties: people and organizations</span>"
     ]
@@ -534,7 +564,7 @@
     "href": "05-parties.html#privacy-and-appropriateness",
     "title": "6  Parties: people and organizations",
     "section": "6.7 Privacy and appropriateness",
-    "text": "6.7 Privacy and appropriateness\nThe registry should contain only contact/identity information that is appropriate for the research context.\nAn email address is optional. Public persistent identifiers such as ORCID are generally preferable for long-term identity resolution when available.",
+    "text": "6.7 Privacy and appropriateness\nThe registry should contain only contact/identity information that is appropriate for the research context.\nAn email address is optional. Registry files may be published, so record only addresses the party is content to share. Public persistent identifiers such as ORCID are generally preferable for long-term identity resolution when available.",
     "crumbs": [
       "<span class='chapter-number'>6</span>  <span class='chapter-title'>Parties: people and organizations</span>"
     ]
@@ -560,11 +590,11 @@
     ]
   },
   {
-    "objectID": "06-party-roles.html#target-v1-schema",
-    "href": "06-party-roles.html#target-v1-schema",
+    "objectID": "06-party-roles.html#field-reference",
+    "href": "06-party-roles.html#field-reference",
     "title": "7  Party roles and contributor attribution",
-    "section": "7.2 Target v1 schema",
-    "text": "7.2 Target v1 schema\n\n\n\n\n\n\n\n\n\nField\nRequired\nType/domain\nMeaning\n\n\n\n\nrole_assignment_id\nyes\nstring / UUIDv4\nStable opaque identifier for this one role assertion.\n\n\ndataset_id\nyes\nforeign key\nDataset concept to which the contribution applies.\n\n\nrelease_id\nno\nforeign key\nSpecific release to which the contribution applies. Blank means the assertion applies at the dataset level.\n\n\nparty_id\nyes\nforeign key\nPerson or organization performing the role.\n\n\nrole_schema\nyes\nvocab\nRole system being used, e.g. credit, datacite, eml, or a designated local schema.\n\n\nrole_code\nyes\nconditional vocab\nMachine-readable role code valid under the selected role_schema. One row contains one role.\n\n\ncontribution_degree\nno\nconditional vocab\nOptional degree such as CRediT lead, equal, or supporting when supported by the role schema.\n\n\nrole_basis\nno\nvocab / proposed\nHow the role was established, e.g. declared by source, publication, curator-assigned, or inferred.\n\n\nrole_source\nno\nfree text / path / identifier\nCitation, URL, file path, or note pointing to the evidence for the role assertion.\n\n\nnotes\nno\nfree text\nAdditional context about the role assertion.\n\n\n\n\n\n\n\n\n\nWarning\n\n\n\nThe current legacy party-role CSV and dictionary have not yet been migrated to this target schema. This chapter documents the recommended v1 design. Complete the migration before tagging the registry template as v1.0.",
+    "section": "7.2 Field reference",
+    "text": "7.2 Field reference\n\n\n\n\n\n\n\n\n\n\n\n\n\n#\nField\nRequired\nRequired from\nDomain\nNulls\nMeaning\n\n\n\n\n1\nrole_assignment_id\nyes\n\npattern\nnone\nOpaque UUIDv4 identifying this one role assertion. One row = one role assertion.\n\n\n2\nds_iid\nyes\n\nvocab registry--packages\nnone\nDataset the role applies to.\n\n\n3\nrelease_slug\nconditional\n\nvocab registry--packages\nblank\nSpecific release the role applies to. Blank means the role applies to the dataset as a whole, across all its releases. Must be a release of ds_iid.\n\n\n4\nparty_iid\nyes\n\nvocab registry--parties\nnone\nParty holding the role.\n\n\n5\nrole_schema\nyes\n\nvocab vocab--role-schema\nnone\nRole vocabulary the role_code is drawn from. credit is the only role schema in v0.2.0; DataCite and EML may be added later.\n\n\n6\nrole_code\nyes\n\nvocab vocab--credit-roles\nnone\nRole term from the vocabulary named by role_schema. Validated against the vocabulary for role_schema; vocab_ref names the credit vocabulary, the only one in use.\n\n\n7\ncontribution_degree\nno\n\nvocab vocab--credit-contribution-degree\nblank|nap\nCRediT degree-of-contribution qualifier, where the evidence distinguishes it. nap when role_schema is not credit.\n\n\n8\nrole_order\nno\n\ninteger 1..\nblank|nap\nAuthor or contributor order, where meaningful.\n\n\n9\nrole_basis\nyes\n\nenum: documented, inferred, confirmed\nnone\nHow the role is known: documented = stated in a source document; inferred = curator judgment from indirect evidence; confirmed = confirmed by the party.\n\n\n10\nrole_source\nconditional\n\nfree text\nblank|nap|unk\nThe evidence for the role: a citation, document title, or project-relative path. Required when role_basis = documented.\n\n\n11\nnotes\nno\n\nfree text\nblank|nap|unk\nCurator notes.",
     "crumbs": [
       "<span class='chapter-number'>7</span>  <span class='chapter-title'>Party roles and contributor attribution</span>"
     ]
@@ -574,17 +604,17 @@
     "href": "06-party-roles.html#dataset-level-and-release-level-contributions",
     "title": "7  Party roles and contributor attribution",
     "section": "7.3 Dataset-level and release-level contributions",
-    "text": "7.3 Dataset-level and release-level contributions\ndataset_id is always required.\nrelease_id is optional:\n\nblank release_id means the role applies to the dataset concept generally;\npopulated release_id means the role applies specifically to that release.\n\nThis avoids a separate role_scope field while preserving an important distinction.",
+    "text": "7.3 Dataset-level and release-level contributions\nds_iid is always required.\nrelease_slug is optional:\n\nblank release_slug means the role applies to the dataset as a whole, across its releases;\na populated release_slug means the role applies to that release only, and it must be a release of ds_iid.\n\nThis avoids a separate role_scope field while preserving an important distinction.",
     "crumbs": [
       "<span class='chapter-number'>7</span>  <span class='chapter-title'>Party roles and contributor attribution</span>"
     ]
   },
   {
-    "objectID": "06-party-roles.html#why-ids-rather-than-readable-slugs",
-    "href": "06-party-roles.html#why-ids-rather-than-readable-slugs",
+    "objectID": "06-party-roles.html#why-readable-identifiers-rather-than-opaque-ids",
+    "href": "06-party-roles.html#why-readable-identifiers-rather-than-opaque-ids",
     "title": "7  Party roles and contributor attribution",
-    "section": "7.4 Why IDs rather than readable slugs?",
-    "text": "7.4 Why IDs rather than readable slugs?\nForeign-key relationships should use stable opaque identifiers:\n\ndataset_id;\nrelease_id;\nparty_id.\n\nReadable IIDs and slugs are still available in the related tables and can be joined for display.\nThis avoids duplicating human-readable identifiers throughout relationship tables and reduces the chance that a spelling change breaks referential integrity.",
+    "section": "7.4 Why readable identifiers rather than opaque IDs?",
+    "text": "7.4 Why readable identifiers rather than opaque IDs?\nParty roles reference ds_iid, release_slug and party_iid, not dataset_id, release_id and party_id. This was weighed deliberately:\n\nFor opaque IDs: a readable identifier could change (a misspelt ds_iid corrected before publication), silently breaking references.\nFor readable identifiers (chosen): registry CSVs are edited and reviewed by people, and a row reading njelinski, credit, data-curation can be checked at a glance; a row of three UUIDs cannot. Readable identifiers are immutable once published, renames before publication are rare and logged, and validate_registry.py reports every reference that does not resolve.\n\nThe opaque IDs remain the stable identities: they live in their own tables and never change.",
     "crumbs": [
       "<span class='chapter-number'>7</span>  <span class='chapter-title'>Party roles and contributor attribution</span>"
     ]
@@ -594,7 +624,7 @@
     "href": "06-party-roles.html#role-schemas",
     "title": "7  Party roles and contributor attribution",
     "section": "7.5 Role schemas",
-    "text": "7.5 Role schemas\nrole_schema identifies the controlled role system being used.\nExamples may include:\n\ncredit;\ndatacite;\neml;\na deliberately defined local role schema.\n\nThe legal role_schema values live in vocab/role-schema.csv.\nrole_code must then be validated against the vocabulary associated with that schema.\nThis is a conditional vocabulary relationship.\nFor example:\nrole_schema = credit\nrole_code   = data-curation\nmeans that data-curation must exist in vocab/credit-roles.csv.",
+    "text": "7.5 Role schemas\nrole_schema identifies the controlled role system being used.\nExamples may include:\n\ncredit (the only schema in v0.2.0);\ndatacite and eml (possible later additions);\na deliberately defined local role schema.\n\nThe legal role_schema values live in vocab/vocab--role-schema.csv.\nrole_code must then be validated against the vocabulary associated with that schema.\nThis is a conditional vocabulary relationship.\nFor example:\nrole_schema = credit\nrole_code   = data-curation\nmeans that data-curation must exist in vocab/vocab--credit-roles.csv.",
     "crumbs": [
       "<span class='chapter-number'>7</span>  <span class='chapter-title'>Party roles and contributor attribution</span>"
     ]
@@ -604,7 +634,7 @@
     "href": "06-party-roles.html#credit-integration",
     "title": "7  Party roles and contributor attribution",
     "section": "7.6 CRediT integration",
-    "text": "7.6 CRediT integration\nCRediT is the Contributor Role Taxonomy standardized as ANSI/NISO Z39.104-2022. It defines 14 contributor roles and allows a contributor to hold multiple roles. When multiple contributors share a role, an optional degree of contribution may be specified as lead, equal, or supporting.\nThe registry should include:\nvocab/credit-roles.csv\nvocab/credit-contribution-degree.csv\nThe canonical CRediT role vocabulary contains:\n\nConceptualization\nData curation\nFormal analysis\nFunding acquisition\nInvestigation\nMethodology\nProject administration\nResources\nSoftware\nSupervision\nValidation\nVisualization\nWriting – original draft\nWriting – review & editing\n\nFor external standards, preserve canonical preferred labels and definitions in the vocabulary while using a local machine-readable term_code.\nCanonical references:\n\nhttps://credit.niso.org/\nhttps://credit.niso.org/contributor-roles-defined/\nhttps://credit.niso.org/contributor-roles/",
+    "text": "7.6 CRediT integration\nCRediT is the Contributor Role Taxonomy standardized as ANSI/NISO Z39.104-2022. It defines 14 contributor roles and allows a contributor to hold multiple roles. When multiple contributors share a role, an optional degree of contribution may be specified as lead, equal, or supporting.\nThe registry should include:\nvocab/vocab--credit-roles.csv\nvocab/vocab--credit-contribution-degree.csv\nThe canonical CRediT role vocabulary contains:\n\nConceptualization\nData curation\nFormal analysis\nFunding acquisition\nInvestigation\nMethodology\nProject administration\nResources\nSoftware\nSupervision\nValidation\nVisualization\nWriting – original draft\nWriting – review & editing\n\nFor external standards, preserve canonical preferred labels and definitions in the vocabulary while using a local machine-readable term_code.\nCanonical references:\n\nhttps://credit.niso.org/\nhttps://credit.niso.org/contributor-roles-defined/\nhttps://credit.niso.org/contributor-roles/",
     "crumbs": [
       "<span class='chapter-number'>7</span>  <span class='chapter-title'>Party roles and contributor attribution</span>"
     ]
@@ -624,7 +654,7 @@
     "href": "06-party-roles.html#role-evidence",
     "title": "7  Party roles and contributor attribution",
     "section": "7.8 Role evidence",
-    "text": "7.8 Role evidence\nA structured contributor system is much stronger if the source of a role assertion is visible.\nThe target design therefore includes:\n\nrole_basis — how the role was established;\nrole_source — evidence or reference.\n\nA future role-basis.csv vocabulary might include values such as:\nsource-declared\ncontributor-declared\npublication\ncurator-assigned\ninferred\nThe final terms should be reviewed before the vocabulary is adopted.",
+    "text": "7.8 Role evidence\nA structured contributor system is much stronger if the evidence for each assertion is visible:\n\nrole_basis — how the role is known: documented (stated in a source document), inferred (curator judgment from indirect evidence), or confirmed (confirmed by the party);\nrole_source — the evidence itself: a citation, document title or project-relative path. Required when role_basis = documented.",
     "crumbs": [
       "<span class='chapter-number'>7</span>  <span class='chapter-title'>Party roles and contributor attribution</span>"
     ]
@@ -634,17 +664,17 @@
     "href": "06-party-roles.html#example",
     "title": "7  Party roles and contributor attribution",
     "section": "7.9 Example",
-    "text": "7.9 Example\nA contributor who led field collection and equally contributed to methodology would receive two rows:\n&lt;uuid-1&gt;,&lt;dataset-id&gt;,,&lt;party-id&gt;,credit,investigation,lead,publication,&lt;doi&gt;,...\n&lt;uuid-2&gt;,&lt;dataset-id&gt;,,&lt;party-id&gt;,credit,methodology,equal,publication,&lt;doi&gt;,...",
+    "text": "7.9 Example\nA contributor who led field collection and equally contributed to methodology receives two rows:\nrole_assignment_id,ds_iid,release_slug,party_iid,role_schema,role_code,contribution_degree,role_order,role_basis,role_source,notes\n&lt;uuid-1&gt;,kenai-peat-depths,,jsmith,credit,investigation,lead,,documented,\"Smith et al. 2024, Methods\",\n&lt;uuid-2&gt;,kenai-peat-depths,,jsmith,credit,methodology,equal,,documented,\"Smith et al. 2024, Author contributions\",",
     "crumbs": [
       "<span class='chapter-number'>7</span>  <span class='chapter-title'>Party roles and contributor attribution</span>"
     ]
   },
   {
-    "objectID": "06-party-roles.html#what-still-needs-to-be-implemented-for-credit",
-    "href": "06-party-roles.html#what-still-needs-to-be-implemented-for-credit",
+    "objectID": "06-party-roles.html#validation",
+    "href": "06-party-roles.html#validation",
     "title": "7  Party roles and contributor attribution",
-    "section": "7.10 What still needs to be implemented for CRediT",
-    "text": "7.10 What still needs to be implemented for CRediT\nBefore the template is complete:\n\nPlace credit-roles.csv in vocab/.\nPlace credit-contribution-degree.csv in vocab/.\nEnsure role-schema.csv contains the credit term and identifies CRediT as the intended scheme.\nUpdate the party-role section of registry--dictionary.csv to the target schema.\nRemove role_default from the parties schema.\nUpdate validation so role_code is checked against the vocabulary associated with role_schema.\nValidate contribution_degree against the CRediT degree vocabulary when role_schema=credit.\nDecide whether to adopt a role-basis.csv vocabulary.",
+    "section": "7.10 Validation",
+    "text": "7.10 Validation\nvalidate_registry.py checks that:\n\nds_iid, release_slug and party_iid resolve, and a release_slug belongs to its ds_iid;\nrole_code exists in the vocabulary for its role_schema (credit → vocab--credit-roles);\ncontribution_degree is used only with role_schema = credit;\nrole_source is present when role_basis = documented;\nrole_assignment_id is unique.\n\nCRediT is the only role schema in v0.2.0. DataCite and EML may be added in a later version; each new schema needs its own vocabulary and an entry in the validator’s schema-to-vocabulary map.",
     "crumbs": [
       "<span class='chapter-number'>7</span>  <span class='chapter-title'>Party roles and contributor attribution</span>"
     ]
@@ -664,7 +694,7 @@
     "href": "07-dictionary.html#the-dictionary-should-define-everything-in-registry",
     "title": "8  The registry dictionary",
     "section": "",
-    "text": "packages\nparties\nparty-roles\ndictionary\nvocab-schema\n\nvocab/registry-table-iid.csv",
+    "text": "packages\nparties\nparty-roles\ndictionary\nvocab-schema\n\nvocab/vocab--registry-table-iid.csv",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>The registry dictionary</span>"
     ]
@@ -674,7 +704,7 @@
     "href": "07-dictionary.html#dictionary-field-reference",
     "title": "8  The registry dictionary",
     "section": "8.2 Dictionary field reference",
-    "text": "8.2 Dictionary field reference\n\n\n\n\n\n\n\n\n\nField\nRequired\nType/domain\nMeaning\n\n\n\n\ntable_iid\nyes\nvocab\nCanonical registry table/artifact identifier. Governed by vocab/registry-table-iid.csv.\n\n\ncolumn_iid\nyes\npattern\nExact machine-readable column name as it appears in the CSV header.\n\n\ncolumn_label\nyes\nfree text\nHuman-readable label for the column.\n\n\nordinal\nyes\ninteger\nOne-based column position in the physical CSV.\n\n\nrequired\nyes\nenum\nRequirement state such as yes, no, or conditional.\n\n\nstorage_type\nyes\nenum\nExpected physical/storage type, e.g. string, integer, float, datetime.\n\n\nvalue_domain_type\nyes\nenum\nHow legal values are constrained: free_text, enum, vocab, range, or pattern.\n\n\nallowed_values\nconditional\nfree text\nInline values, regular expression, or range expression when the constraint is stored directly.\n\n\nvocab_ref\nconditional\npath/filename\nVocabulary file used when value_domain_type=vocab.\n\n\nnull_tokens\nyes\nfree text\nAllowed null semantics for the field. Registry convention distinguishes blank, nap, unk, and dictionary-only none.\n\n\ndescription\nyes\nfree text\nNormative definition of the field and how it should be interpreted.\n\n\nnotes\nno\nfree text\nAdditional implementation guidance, examples, or caveats.",
+    "text": "8.2 Dictionary field reference\n\n\n\n\n\n\n\n\n\n\n\n\n\n#\nField\nRequired\nRequired from\nDomain\nNulls\nMeaning\n\n\n\n\n1\ntable_iid\nyes\n\nvocab vocab--registry-table-iid\nnone\nArtifact (table) this column belongs to. The lab registry dictionary uses vocab–registry-table-iid. A project dictionary (named in data-registry.toml [registry] project_dictionary) uses the same columns, with table_iid governed by the project’s own table vocabulary (project_table_vocab).\n\n\n2\ncolumn_iid\nyes\n\npattern\nnone\nExact column name as it appears in the file header.\n\n\n3\ncolumn_label\nyes\n\nfree text\nnone\nHuman-readable column label.\n\n\n4\nordinal\nyes\n\ninteger 1..999\nnone\n1-based position of the column in the file header. Ordinals within a table are contiguous.\n\n\n5\nrequired\nyes\n\nenum: yes, no, conditional\nnone\nWhether a value is required. conditional = required only under the condition given by required_from_status or described in notes.\n\n\n6\nrequired_from_status\nno\n\nvocab vocab--release-status\nblank\nFor packages columns: the release_status from which a blank value becomes an error. Blank means the column is not stage-gated. Machine-readable stage gating; replaces v0.1.0’s prose in notes.\n\n\n7\nstorage_type\nyes\n\nenum: datetime, boolean, string, integer, float\nnone\nLogical type of one value. For multi-valued cells this is the type of each element, not of the cell.\n\n\n8\nvalue_domain_type\nyes\n\nenum: enum, range, pattern, free_text, vocab\nnone\nHow the set of legal values is constrained.\n\n\n9\nallowed_values\nconditional\n\nfree text\nblank|nap|unk\nInline enum members (unpadded pipes), a range lo..hi (either bound may be omitted), or a regular expression beginning with ^. Required when value_domain_type is enum, range or pattern.\n\n\n10\nvocab_ref\nconditional\n\nfree text\nblank|nap|unk\nFilename stem of the governing controlled vocabulary, or registry–packages / registry–parties for a reference to a registry record. Required when value_domain_type = vocab.\n\n\n11\nnull_tokens\nyes\n\npattern\nnone\nLegal null states, pipe-delimited from blank, nap and unk; or none when the column may never be empty. blank = not yet determined; nap = not applicable; unk = investigated, undeterminable. Never bare NA.\n\n\n12\ndescription\nyes\n\nfree text\nnone\nWhat the column means.\n\n\n13\nnotes\nno\n\nfree text\nblank|nap|unk\nConditions, caveats, or curator notes.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>The registry dictionary</span>"
     ]
@@ -694,7 +724,17 @@
     "href": "07-dictionary.html#value_domain_type",
     "title": "8  The registry dictionary",
     "section": "8.4 value_domain_type",
-    "text": "8.4 value_domain_type\nThe value-domain type tells validators and curators how to interpret constraints.\n\nfree_text\nHuman-readable prose is permitted.\nUse this only when a field genuinely needs unconstrained text.\n\n\nenum\nA small finite list is stored directly in allowed_values.\nExample:\nperson|organization\n\n\nvocab\nThe legal values come from a maintained vocabulary file referenced in vocab_ref.\nExample:\nvocab_ref = release-status.csv\n\n\npattern\nThe value must match a defined syntax, usually represented as a regular expression or documented pattern.\nUseful for:\n\nUUID formatting;\ndates;\nIIDs;\nSHA-256 strings;\nrelease slugs.\n\n\n\nrange\nThe value must fall within a numeric or ordinal range.",
+    "text": "8.4 value_domain_type\nThe value-domain type tells validators and curators how to interpret constraints.\n\nfree_text\nHuman-readable prose is permitted.\nUse this only when a field genuinely needs unconstrained text.\n\n\nenum\nA small finite list is stored directly in allowed_values.\nExample:\nperson|organization\n\n\nvocab\nThe legal values come from a maintained vocabulary file referenced in vocab_ref.\nExample:\nvocab_ref = vocab--release-status\nvocab_ref is the vocabulary’s filename stem, or registry--packages / registry--parties for a reference to a registry record (a ds_iid, release_slug or party_iid).\n\n\npattern\nThe value must match a defined syntax, usually represented as a regular expression or documented pattern.\nUseful for:\n\nUUID formatting;\ndates;\nIIDs;\nSHA-256 strings;\nrelease slugs.\n\n\n\nrange\nThe value must fall within a numeric range, written lo..hi; either bound may be omitted (0..).",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>The registry dictionary</span>"
+    ]
+  },
+  {
+    "objectID": "07-dictionary.html#stage-gating-required_from_status",
+    "href": "07-dictionary.html#stage-gating-required_from_status",
+    "title": "8  The registry dictionary",
+    "section": "8.5 Stage gating: required_from_status",
+    "text": "8.5 Stage gating: required_from_status\nA conditional column may name a release_status in required_from_status. From that stage on, a blank value is an error; before it, blank is a legitimate work-in-progress state. Conditions that are not about stage (“required when type = person”) are described in notes and checked by the validator’s table-specific rules.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>The registry dictionary</span>"
     ]
@@ -703,8 +743,8 @@
     "objectID": "07-dictionary.html#inline-lists",
     "href": "07-dictionary.html#inline-lists",
     "title": "8  The registry dictionary",
-    "section": "8.5 Inline lists",
-    "text": "8.5 Inline lists\nWhen multiple allowed values are encoded in one dictionary cell, use an unpadded pipe:\nyes|no|conditional\nnot:\nyes | no | conditional\nThis convention is also used for intentionally multivalued registry cells where the schema allows them.",
+    "section": "8.6 Inline lists",
+    "text": "8.6 Inline lists\nWhen multiple allowed values are encoded in one dictionary cell, use an unpadded pipe:\nyes|no|conditional\nnot:\nyes | no | conditional\nThis convention is also used for intentionally multivalued registry cells where the schema allows them.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>The registry dictionary</span>"
     ]
@@ -713,8 +753,8 @@
     "objectID": "07-dictionary.html#null-semantics",
     "href": "07-dictionary.html#null-semantics",
     "title": "8  The registry dictionary",
-    "section": "8.6 Null semantics",
-    "text": "8.6 Null semantics\nThe registry distinguishes several states.\n\nblank\nNot yet assessed, not yet entered, or temporarily unresolved during drafting.\nBlank should generally disappear from fields that are required before registration is complete.\n\n\nnap\nNot applicable.\nExample: a DOI field for a locally created dataset that has never had a DOI.\n\n\nunk\nApplicable, but unknown after review.\nExample: publication date known to exist but not recoverable from available documentation.\n\n\nnone\nUsed in the dictionary to mean that a field is not permitted to be null.\nDo not use ad hoc null strings such as:\nNA\nN/A\nNULL\nNone\n-9999",
+    "section": "8.7 Null semantics",
+    "text": "8.7 Null semantics\nThe registry distinguishes several states.\n\nblank\nNot yet assessed, not yet entered, or temporarily unresolved during drafting.\nBlank should generally disappear from fields that are required before registration is complete.\n\n\nnap\nNot applicable.\nExample: a DOI field for a locally created dataset that has never had a DOI.\n\n\nunk\nApplicable, but unknown after review.\nExample: publication date known to exist but not recoverable from available documentation.\n\n\nnone\nUsed in the dictionary’s null_tokens column to mean that a field is not permitted to be null. Otherwise null_tokens lists the legal states, pipe-delimited: blank, nap, unk.\nDo not use ad hoc null strings such as:\nNA\nN/A\nNULL\nNone\n-9999",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>The registry dictionary</span>"
     ]
@@ -723,8 +763,8 @@
     "objectID": "07-dictionary.html#changing-the-dictionary",
     "href": "07-dictionary.html#changing-the-dictionary",
     "title": "8  The registry dictionary",
-    "section": "8.7 Changing the dictionary",
-    "text": "8.7 Changing the dictionary\nChanging the dictionary changes the registry standard.\nTherefore:\n\npropose the change;\nexplain why it is needed;\nupdate the dictionary;\nupdate the physical CSV header/template;\nupdate relevant vocabularies;\nupdate validation;\nmigrate existing rows if necessary;\ndocument the schema change;\nreview before merge.\n\nA dictionary change should never be treated as a casual spreadsheet edit.",
+    "section": "8.8 Changing the dictionary",
+    "text": "8.8 Changing the dictionary\nChanging the dictionary changes the registry standard.\nTherefore:\n\npropose the change;\nexplain why it is needed;\nupdate the dictionary;\nupdate the physical CSV header/template;\nupdate relevant vocabularies;\nupdate validation;\nmigrate existing rows if necessary;\ndocument the schema change;\nreview before merge.\n\nA dictionary change should never be treated as a casual spreadsheet edit.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>The registry dictionary</span>"
     ]
@@ -733,8 +773,18 @@
     "objectID": "07-dictionary.html#registry--vocab-schema.csv",
     "href": "07-dictionary.html#registry--vocab-schema.csv",
     "title": "8  The registry dictionary",
-    "section": "8.8 registry--vocab-schema.csv",
-    "text": "8.8 registry--vocab-schema.csv\nThe vocabulary schema is a standardized registry artifact and should therefore be represented in the dictionary under:\ntable_iid = vocab-schema\nThe 16 vocabulary-field definition rows belong inside the main dictionary. A separate dictionary--vocab-fields.csv is useful only as a development fragment and should not be the canonical source once those rows have been merged.",
+    "section": "8.9 registry--vocab-schema.csv",
+    "text": "8.9 registry--vocab-schema.csv\nThe vocabulary schema is a standardized registry artifact, so its 16 column definitions are rows of the main dictionary under table_iid = vocab-schema.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>The registry dictionary</span>"
+    ]
+  },
+  {
+    "objectID": "07-dictionary.html#project-dictionaries",
+    "href": "07-dictionary.html#project-dictionaries",
+    "title": "8  The registry dictionary",
+    "section": "8.10 Project dictionaries",
+    "text": "8.10 Project dictionaries\nA project may add a second dictionary for its own artifacts, with exactly the same columns. Its table_iid values come from the project’s table vocabulary, not vocab--registry-table-iid, and it may not redefine the registry tables. See Repository architecture for the configuration.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>The registry dictionary</span>"
     ]
@@ -744,7 +794,7 @@
     "href": "08-vocabularies.html",
     "title": "9  Controlled vocabularies",
     "section": "",
-    "text": "9.1 Vocabulary architecture\nEvery vocabulary CSV in vocab/ conforms to:\nThat file contains a header only and no term rows.\nIts fields are defined in:\nunder:\nThis creates one standardized vocabulary structure for the entire registry.",
+    "text": "9.1 Vocabulary architecture\nEvery vocabulary CSV in vocab/ — lab-standard vocab--*.csv and project-owned &lt;prefix&gt;--vocab--*.csv alike — conforms to:\nThat file contains a header only and no term rows.\nIts fields are defined in:\nunder:\nThis creates one standardized vocabulary structure for the entire registry.",
     "crumbs": [
       "<span class='chapter-number'>9</span>  <span class='chapter-title'>Controlled vocabularies</span>"
     ]
@@ -764,7 +814,7 @@
     "href": "08-vocabularies.html#vocabulary-field-reference",
     "title": "9  Controlled vocabularies",
     "section": "9.2 Vocabulary field reference",
-    "text": "9.2 Vocabulary field reference\n\n\n\n\n\n\n\n\n\nField\nRequired\nType/domain\nMeaning\n\n\n\n\nconcept_iid\nyes\npattern\nStable identifier for the concept represented by the vocabulary row. Recommended form: {vocab_iid}--{term_code}.\n\n\nterm_code\nyes\npattern\nMachine-readable value used in governed registry/data fields. Lowercase kebab-case for local vocabularies.\n\n\npref_label\nyes\nfree text\nPreferred human-readable label.\n\n\nalt_labels\nno\nmultivalue text\nAlternative labels, abbreviations, synonyms, or source-specific spellings separated by an unpadded pipe.\n\n\ndefinition\nyes\nfree text\nDefinition of the concept. Use canonical wording when adopting an external standard.\n\n\nbroader_id\nno\nconcept ID\nImmediate broader/parent concept for hierarchical vocabularies.\n\n\nstatus\nyes\nenum\nConcept lifecycle state, typically active, proposed, or deprecated.\n\n\ncreated\nyes\ndate\nDate the vocabulary row was created, YYYY-MM-DD.\n\n\nmodified\nyes\ndate\nDate the vocabulary row was last substantively modified, YYYY-MM-DD.\n\n\nscope_note\nno\nfree text\nGuidance on when or how the concept should be used.\n\n\nrelated_ids\nno\nmultivalue IDs\nRelated local concept identifiers that are associative rather than hierarchical/equivalent.\n\n\nexact_match_ids\nno\nmultivalue IDs/URIs\nExternal identifiers judged to represent the same concept.\n\n\nclose_match_ids\nno\nmultivalue IDs/URIs\nExternal identifiers representing closely related but non-identical concepts.\n\n\nreplaced_by\nconditional\nconcept ID\nPreferred successor when a concept is deprecated.\n\n\nsource\nyes\nfree text / citation / URL\nAuthoritative source for the term or definition.\n\n\nnote\nno\nfree text\nCurator comments that do not belong in the definition or scope note.",
+    "text": "9.2 Vocabulary field reference\n\n\n\n\n\n\n\n\n\n\n\n\n\n#\nField\nRequired\nRequired from\nDomain\nNulls\nMeaning\n\n\n\n\n1\nconcept_iid\nyes\n\npattern\nnone\nStable, globally unique identifier for the concept. Form {vocab_iid}–{code}: vocab_iid is the filename stem without its vocab– or {project}–vocab– prefix; code is the term_code lowercased (e.g. texture–cos). Immutable; never reused.\n\n\n2\nterm_code\nyes\n\npattern\nnone\nMachine-readable value stored in fields this vocabulary governs. Lab-standard (vocab–) and project-local vocabularies use lowercase kebab-case. Vocabularies adopting an external standard keep its canonical codes, e.g. NRCS S, COS, H1. Unique within the file.*\n\n\n3\npref_label\nyes\n\nfree text\nnone\nPreferred human-readable label.\n\n\n4\nalt_labels\nno\n\nfree text\nblank|nap|unk\nSynonyms, abbreviations, spelling and case variants, source-specific renderings. Unpadded pipe between values. Alternative labels are not additional legal term codes.\n\n\n5\ndefinition\nyes\n\nfree text\nnone\nWhat the concept means, independent of the source that prompted it. Use the canonical wording when adopting an external standard.\n\n\n6\nbroader_id\nno\n\npattern\nblank|nap|unk\nconcept_iid of the immediate parent concept in a hierarchical vocabulary. Must resolve within the same vocabulary file.\n\n\n7\nstatus\nyes\n\nenum: active, proposed, deprecated\nnone\nLifecycle state of the concept. Deprecated concepts stay in the file so historical data can still be interpreted.\n\n\n8\ncreated\nyes\n\npattern\nnone\nDate the concept record was first added.\n\n\n9\nmodified\nyes\n\npattern\nnone\nDate the concept record was last substantively changed.\n\n\n10\nscope_note\nno\n\nfree text\nblank|nap|unk\nWhere, when, or how the concept should be applied.\n\n\n11\nrelated_ids\nno\n\nfree text\nblank|nap|unk\nconcept_iid values of associated concepts that are neither broader/narrower nor equivalent. Unpadded pipe between values.\n\n\n12\nexact_match_ids\nno\n\nfree text\nblank|nap|unk\nExternal concept identifiers or URIs with the same meaning. Unpadded pipe between values.\n\n\n13\nclose_match_ids\nno\n\nfree text\nblank|nap|unk\nExternal concept identifiers or URIs with closely related but not identical meaning. Unpadded pipe between values.\n\n\n14\nreplaced_by\nconditional\n\npattern\nblank|nap|unk\nconcept_iid of the preferred successor when this concept is deprecated. Expected when status = deprecated and a direct successor exists.\n\n\n15\nsource\nyes\n\nfree text\nnone\nAuthoritative source for the concept or definition: a standard, citation, URL, or the lab-local registry standard. For adopted external vocabularies, cite the canonical source rather than a secondary description.\n\n\n16\nnote\nno\n\nfree text\nblank|nap|unk\nCurator comments that do not belong in the definition or scope note.",
     "crumbs": [
       "<span class='chapter-number'>9</span>  <span class='chapter-title'>Controlled vocabularies</span>"
     ]
@@ -784,7 +834,7 @@
     "href": "08-vocabularies.html#concept_iid-vs.-term_code",
     "title": "9  Controlled vocabularies",
     "section": "9.4 concept_iid vs. term_code",
-    "text": "9.4 concept_iid vs. term_code\nThese two fields serve different purposes.\n\nterm_code\nThe machine-readable value stored in a governed field.\nExample:\ndata-curation\n\n\nconcept_iid\nA stable identifier for the vocabulary concept itself.\nRecommended local form:\ncredit-role--data-curation\nA term code may be readable, but the concept ID makes relationships and mappings more explicit.",
+    "text": "9.4 concept_iid vs. term_code\nThese two fields serve different purposes.\n\nterm_code\nThe machine-readable value stored in a governed field, e.g. data-curation. Codes are unique within a vocabulary file.\n\nLab-standard and locally defined vocabularies use lowercase kebab-case (soil-carbon, on-hold). The validator enforces this for every vocab--*.csv file.\nA vocabulary that adopts an external standard keeps that standard’s canonical codes, case and all, because source data store exactly those codes: NRCS texture S, COS, LVFS; von Post H1. Re-coding them would make every source value need a translation. The dictionary’s term_code pattern, ^[A-Za-z0-9]+([._-][A-Za-z0-9]+)*$, allows this.\n\n\n\nconcept_iid\nA stable identifier for the concept itself, always lowercase:\n{vocab_iid}--{code}\nwhere vocab_iid is the filename stem without its owner prefix, and code is the term_code lowercased:\nvocab--credit-roles.csv           data-curation  →  credit-roles--data-curation\naksdb--vocab--texture.csv         COS            →  texture--cos\nThe validator checks that every concept_iid follows this rule, so it can be derived rather than invented. broader_id, related_ids and replaced_by hold concept_iid values.",
     "crumbs": [
       "<span class='chapter-number'>9</span>  <span class='chapter-title'>Controlled vocabularies</span>"
     ]
@@ -844,17 +894,17 @@
     "href": "08-vocabularies.html#current-core-vocabularies",
     "title": "9  Controlled vocabularies",
     "section": "9.10 Current core vocabularies",
-    "text": "9.10 Current core vocabularies\nThe registry currently anticipates at least:\nregistry-table-iid.csv\ncontent-domains.csv\nrelease-status.csv\nrole-schema.csv\ncredit-roles.csv\ncredit-contribution-degree.csv\nAdditional vocabularies should be created only when a controlled field actually requires them.",
+    "text": "9.10 Current core vocabularies\nThe lab-standard vocabularies in v0.2.0:\n\n\n\n\n\n\n\nFile\nGoverns\n\n\n\n\nvocab--registry-table-iid.csv\ndictionary.table_iid\n\n\nvocab--release-status.csv\npackages.release_status, dictionary.required_from_status\n\n\nvocab--content-domains.csv\npackages.content_domains\n\n\nvocab--role-schema.csv\nparty-roles.role_schema\n\n\nvocab--credit-roles.csv\nparty-roles.role_code\n\n\nvocab--credit-contribution-degree.csv\nparty-roles.contribution_degree\n\n\n\nRelease status is an ordered stage sequence (see Packages); its row order in the file is the order the validator uses.\nContent domains are two-level and describe the subject of the data, never how it was produced:\nsoil        → soil-morphology, soil-measuredproperties, soil-carbon, soil-radiocarbon\npermafrost  → permafrost-icecontent, permafrost-iceisotopes, permafrost-temperature, permafrost-activelayer\nwater       → water-measuredproperties, water-isotopes\nvegetation\nThe purpose is searchability, so overlapping tags are expected. New child terms are added when a search would benefit from them.\nAdditional vocabularies should be created only when a controlled field actually requires them.",
     "crumbs": [
       "<span class='chapter-number'>9</span>  <span class='chapter-title'>Controlled vocabularies</span>"
     ]
   },
   {
-    "objectID": "08-vocabularies.html#registry-table-iid.csv",
-    "href": "08-vocabularies.html#registry-table-iid.csv",
+    "objectID": "08-vocabularies.html#vocab--registry-table-iid.csv",
+    "href": "08-vocabularies.html#vocab--registry-table-iid.csv",
     "title": "9  Controlled vocabularies",
-    "section": "9.11 registry-table-iid.csv",
-    "text": "9.11 registry-table-iid.csv\nThis vocabulary defines the standardized registry table identifiers.\nThe intended terms are:\npackages\nparties\nparty-roles\ndictionary\nvocab-schema\nThese correspond to the five canonical CSV artifacts in registry/.",
+    "section": "9.11 vocab--registry-table-iid.csv",
+    "text": "9.11 vocab--registry-table-iid.csv\nThis vocabulary defines the standardized registry table identifiers:\npackages\nparties\nparty-roles\ndictionary\nvocab-schema\nThese correspond to the five canonical CSV artifacts in registry/, and the validator checks the correspondence in both directions.",
     "crumbs": [
       "<span class='chapter-number'>9</span>  <span class='chapter-title'>Controlled vocabularies</span>"
     ]
@@ -864,7 +914,7 @@
     "href": "08-vocabularies.html#creating-a-new-vocabulary",
     "title": "9  Controlled vocabularies",
     "section": "9.12 Creating a new vocabulary",
-    "text": "9.12 Creating a new vocabulary\n\nCopy the header from registry--vocab-schema.csv.\nChoose a descriptive kebab-case filename.\nDefine the legal term_code values.\nCreate stable concept_iid values.\nAdd preferred labels and definitions.\nRecord the source.\nAdd hierarchy/mappings only when supported.\nReference the vocabulary from the relevant dictionary row using vocab_ref.\nUpdate validation if special conditional rules are required.\nReview the vocabulary before it becomes authoritative.",
+    "text": "9.12 Creating a new vocabulary\n\nCopy the header from registry--vocab-schema.csv.\nName it vocab--{name}.csv (lab-standard) or {prefix}--vocab--{name}.csv (project-owned), {name} in kebab-case.\nDefine the legal term_code values.\nDerive each concept_iid as {vocab_iid}--{code}.\nAdd preferred labels and definitions.\nRecord the source.\nAdd hierarchy/mappings only when supported.\nReference the vocabulary from the relevant dictionary row using vocab_ref.\nUpdate validation if special conditional rules are required.\nReview the vocabulary before it becomes authoritative.",
     "crumbs": [
       "<span class='chapter-number'>9</span>  <span class='chapter-title'>Controlled vocabularies</span>"
     ]
@@ -884,7 +934,7 @@
     "href": "09-identifiers-releases-manifests.html#two-kinds-of-identifiers",
     "title": "10  Identifiers, releases, paths, and manifests",
     "section": "",
-    "text": "Opaque IDs\nOpaque *_id fields are primarily for machine relationships.\nThe target conventions are:\ndataset_id        UUIDv4\nparty_id          UUIDv4\nrole_assignment_id UUIDv4\nrelease_id        UUIDv7\nUUID versions are implementation choices documented by the standard; the UUID type does not belong in the column name.\n\n\nHuman-readable IIDs\nHuman-readable immutable identifiers use the _iid suffix.\nExamples:\nds_iid     = blm-aim\nparty_iid  = njelinski\nIIDs use lowercase kebab-case and should remain stable.",
+    "text": "Opaque IDs\nOpaque *_id fields are primarily for machine relationships.\nThe target conventions are:\ndataset_id        UUIDv4\nparty_id          UUIDv4\nrole_assignment_id UUIDv4\nrelease_id        UUIDv7\nUUID versions are implementation choices documented by the standard; the UUID type does not belong in the column name.\n\n\nHuman-readable IIDs\nHuman-readable immutable identifiers use the _iid suffix.\nExamples:\nds_iid     = blm-aim\nparty_iid  = njelinski\nIIDs use lowercase kebab-case and are immutable once published. Before publication a rename is possible if it is recorded and every reference updated; after publication, deprecate and mint a new identifier.",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
     ]
@@ -924,7 +974,17 @@
     "href": "09-identifiers-releases-manifests.html#uuidv7-release-ids",
     "title": "10  Identifiers, releases, paths, and manifests",
     "section": "10.5 UUIDv7 release IDs",
-    "text": "10.5 UUIDv7 release IDs\nUUIDv7 provides a time-sortable identifier.\nThe current minting approach embeds the delivery/ingest day in the UUIDv7 timestamp. The readable release slug remains the authoritative human sequence, especially when multiple releases are registered on the same day.",
+    "text": "10.5 UUIDv7 release IDs\nUUIDv7 provides a time-sortable identifier. mint_ids.py embeds the ingest date at 00:00 UTC in the 48-bit timestamp, and puts the release revision in the 12-bit rand_a field (RFC 9562 §6.2 permits a counter there). Release IDs therefore sort by ingest date and, within one day, by revision.\nvalidate_registry.py warns when a release_id’s embedded date differs from ingest_date.",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
+    ]
+  },
+  {
+    "objectID": "09-identifiers-releases-manifests.html#dates-in-file-and-directory-names",
+    "href": "09-identifiers-releases-manifests.html#dates-in-file-and-directory-names",
+    "title": "10  Identifiers, releases, paths, and manifests",
+    "section": "10.6 Dates in file and directory names",
+    "text": "10.6 Dates in file and directory names\nDates in names use the compact form YYYYMMDD, as release slugs already do (--ing20260914--), so names sort chronologically. Never 14SEP2026 or 2026-09-14 in a name. Dates inside files use ISO 8601 YYYY-MM-DD.",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
     ]
@@ -933,8 +993,8 @@
     "objectID": "09-identifiers-releases-manifests.html#project-relative-paths",
     "href": "09-identifiers-releases-manifests.html#project-relative-paths",
     "title": "10  Identifiers, releases, paths, and manifests",
-    "section": "10.6 Project-relative paths",
-    "text": "10.6 Project-relative paths\nPaths recorded in registry metadata should be:\n\nrelative to the project root;\nPOSIX-style with /;\nindependent of a particular user’s workstation.\n\nGood:\ndata/blm-aim/blm-aim--ing20260914--r003/blm-aim--ing20260914--r003.sha256\nBad:\n/Users/nic/Desktop/project/data/...\nC:\\Users\\someone\\project\\data\\...\nAbsolute local paths make a registry non-portable.",
+    "section": "10.7 Project-relative paths",
+    "text": "10.7 Project-relative paths\nPaths recorded in registry metadata should be:\n\nrelative to the project root;\nPOSIX-style with /;\nindependent of a particular user’s workstation.\n\nGood:\ndata/blm-aim/blm-aim--ing20260914--r003/blm-aim--ing20260914--r003.sha256\nBad:\n/Users/nic/Desktop/project/data/...\nC:\\Users\\someone\\project\\data\\...\nAbsolute local paths make a registry non-portable.",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
     ]
@@ -943,8 +1003,8 @@
     "objectID": "09-identifiers-releases-manifests.html#raw-release-layout",
     "href": "09-identifiers-releases-manifests.html#raw-release-layout",
     "title": "10  Identifiers, releases, paths, and manifests",
-    "section": "10.7 Raw release layout",
-    "text": "10.7 Raw release layout\nRecommended layout:\ndata/\n└── blm-aim/\n    └── blm-aim--ing20260914--r003/\n        ├── raw/\n        ├── extracted/\n        ├── reference/\n        └── blm-aim--ing20260914--r003.sha256",
+    "section": "10.8 Raw release layout",
+    "text": "10.8 Raw release layout\nRecommended layout:\ndata/\n└── blm-aim/\n    └── blm-aim--ing20260914--r003/\n        ├── raw/\n        ├── extracted/\n        ├── reference/\n        └── blm-aim--ing20260914--r003.sha256",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
     ]
@@ -953,8 +1013,8 @@
     "objectID": "09-identifiers-releases-manifests.html#sha-256-manifest",
     "href": "09-identifiers-releases-manifests.html#sha-256-manifest",
     "title": "10  Identifiers, releases, paths, and manifests",
-    "section": "10.8 SHA-256 manifest",
-    "text": "10.8 SHA-256 manifest\nThe manifest contains one deterministic line per included file:\n&lt;sha256&gt;  &lt;relative/path/inside/raw&gt;\nThe entries are sorted by path.\nA cryptographic hash changes when file content changes, making the manifest a strong way to detect whether a supposedly identical release has been altered.",
+    "section": "10.9 SHA-256 manifest",
+    "text": "10.9 SHA-256 manifest\nThe manifest contains one deterministic line per included file:\n&lt;sha256&gt;  &lt;relative/path/inside/raw&gt;\nThe entries are sorted by path.\nA cryptographic hash changes when file content changes, making the manifest a strong way to detect whether a supposedly identical release has been altered.",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
     ]
@@ -963,8 +1023,8 @@
     "objectID": "09-identifiers-releases-manifests.html#what-the-integrity-fields-mean",
     "href": "09-identifiers-releases-manifests.html#what-the-integrity-fields-mean",
     "title": "10  Identifiers, releases, paths, and manifests",
-    "section": "10.9 What the integrity fields mean",
-    "text": "10.9 What the integrity fields mean\n\nfile_manifest_path\nWhere the manifest is located, relative to the project root.\n\n\nmanifest_sha256\nSHA-256 digest of the manifest itself.\nIf two parties have the same manifest digest, the manifest contents are byte-for-byte identical.\n\n\nfile_count\nNumber of files represented.\n\n\ntotal_bytes\nCombined byte size of the represented files.",
+    "section": "10.10 What the integrity fields mean",
+    "text": "10.10 What the integrity fields mean\n\nfile_manifest_path\nWhere the manifest is located, relative to the project root.\n\n\nmanifest_sha256\nSHA-256 digest of the manifest itself.\nIf two parties have the same manifest digest, the manifest contents are byte-for-byte identical.\n\n\nfile_count\nNumber of files represented.\n\n\ntotal_bytes\nCombined byte size of the represented files.",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
     ]
@@ -973,8 +1033,8 @@
     "objectID": "09-identifiers-releases-manifests.html#what-a-manifest-does-not-prove",
     "href": "09-identifiers-releases-manifests.html#what-a-manifest-does-not-prove",
     "title": "10  Identifiers, releases, paths, and manifests",
-    "section": "10.10 What a manifest does not prove",
-    "text": "10.10 What a manifest does not prove\nA manifest proves byte identity, not scientific correctness.\nIt does not establish that:\n\nthe source was authoritative;\nthe files are complete;\nthe observations are accurate;\nthe license is correct;\nthe extraction was scientifically appropriate.\n\nThose questions require provenance and review.",
+    "section": "10.11 What a manifest does not prove",
+    "text": "10.11 What a manifest does not prove\nA manifest proves byte identity, not scientific correctness.\nIt does not establish that:\n\nthe source was authoritative;\nthe files are complete;\nthe observations are accurate;\nthe license is correct;\nthe extraction was scientifically appropriate.\n\nThose questions require provenance and review.",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
     ]
@@ -983,8 +1043,8 @@
     "objectID": "09-identifiers-releases-manifests.html#verify-before-transforming",
     "href": "09-identifiers-releases-manifests.html#verify-before-transforming",
     "title": "10  Identifiers, releases, paths, and manifests",
-    "section": "10.11 Verify before transforming",
-    "text": "10.11 Verify before transforming\nWhen possible:\n\nacquire the release;\nfreeze it under raw/;\ncreate the manifest;\nregister integrity metadata;\nonly then begin extraction or transformation.\n\nThis sequence preserves a defensible baseline.",
+    "section": "10.12 Verify before transforming",
+    "text": "10.12 Verify before transforming\nWhen possible:\n\nacquire the release;\nfreeze it under raw/;\ncreate the manifest;\nregister integrity metadata;\nonly then begin extraction or transformation.\n\nThis sequence preserves a defensible baseline.",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
     ]
@@ -1024,7 +1084,7 @@
     "href": "10-registering-a-dataset.html#step-2-mint-identifiers",
     "title": "11  Registering a dataset",
     "section": "11.3 Step 2: mint identifiers",
-    "text": "11.3 Step 2: mint identifiers\nFor a new dataset:\npython scripts/mint_ids.py dataset my-dataset\nFor a release:\npython scripts/mint_ids.py release   my-dataset   &lt;existing-dataset-id&gt;   --ingest 2026-09-15   --rev 1\nFor a new party:\npython scripts/mint_ids.py party jane-smith\nDo not ask an LLM to invent UUIDs in prose when the project script is available.",
+    "text": "11.3 Step 2: mint identifiers\nFor a new dataset:\npython scripts/mint_ids.py concept my-dataset        # 'dataset' also works\nFor a release:\npython scripts/mint_ids.py release   my-dataset   &lt;existing-dataset-id&gt;   --ingest 2026-09-15   --rev 1\nFor a new party:\npython scripts/mint_ids.py party jane-smith\nThe script refuses to mint a ds_iid, release_slug or party_iid that already exists in the registry.\nDo not ask an LLM to invent UUIDs in prose when the project script is available.",
     "crumbs": [
       "<span class='chapter-number'>11</span>  <span class='chapter-title'>Registering a dataset</span>"
     ]
@@ -1224,7 +1284,7 @@
     "href": "12-validation-review.html",
     "title": "13  Validation and review",
     "section": "",
-    "text": "13.1 Machine validation\nThe validator should eventually check at least:",
+    "text": "13.1 Machine validation\npython scripts/validate_registry.py checks, and exits non-zero on any error:",
     "crumbs": [
       "<span class='chapter-number'>13</span>  <span class='chapter-title'>Validation and review</span>"
     ]
@@ -1234,7 +1294,7 @@
     "href": "12-validation-review.html#machine-validation",
     "title": "13  Validation and review",
     "section": "",
-    "text": "Structure\n\nexact header order against the dictionary;\nno missing or extra columns;\nUTF-8 encoding;\nexpected CSV dialect;\nno duplicated primary identifiers.\n\n\n\nRequiredness\n\nrequired fields populated;\nillegal null tokens rejected;\nconditional fields checked where machine rules are possible.\n\n\n\nPatterns and types\n\nUUID validity;\nIID syntax;\nrelease-slug syntax;\nISO date formatting;\nSHA-256 length/characters;\nintegers/floats parsed correctly.\n\n\n\nControlled values\n\nenum values belong to the inline allowed list;\nvocabulary values exist as active or historically valid term_code values;\nregistry table identifiers exist in registry-table-iid.csv.\n\n\n\nReferential integrity\n\nparty-role dataset_id exists;\nrelease-specific role release_id exists and belongs to the stated dataset;\nparty_id exists;\nbroader_id, related_ids, and replaced_by refer to valid concepts where applicable.\n\n\n\nFile integrity\n\nmanifest path exists;\nrecorded manifest path follows convention;\nmanifest hash matches;\noptional full manifest verification passes;\npaths are project-relative, not absolute.",
+    "text": "Structure\n\nUTF-8 without a byte-order mark, \\n line endings, a header row;\nexact header order against the dictionary; no missing or extra columns;\nevery row has as many fields as the header (an unquoted comma is caught here);\nno duplicated identifiers (dataset_id/ds_iid one-to-one, unique slugs, party and role IDs).\n\n\n\nRequiredness\n\nrequired fields populated;\nconditional fields required once the release reaches the column’s required_from_status;\nnull tokens legal for the column; pandas’ default missing-value strings (NA, NULL, None…) rejected.\n\n\n\nPatterns and types\n\nUUIDs, IIDs, release slugs, ISO dates and SHA-256 strings against their patterns;\nintegers and floats parse, and fall within their ranges.\n\n\n\nControlled values\n\nenum values belong to the inline allowed list; multi-valued cells use unpadded pipes;\nvocabulary values exist in the referenced vocabulary (deprecated terms produce a warning);\nevery vocabulary file follows the vocab schema: concept_iid = {vocab_iid}--{code}, unique codes, kebab-case codes in vocab--* files, broader_id / replaced_by resolving in the same file;\ndictionary tables and vocab--registry-table-iid correspond in both directions.\n\n\n\nReferential integrity\n\nparty-role ds_iid, release_slug and party_iid exist, and the release belongs to the dataset;\nrelease_slug encodes its ds_iid and ingest_date; release_id embeds ingest_date;\nupstream_release_ids resolve (warning).\n\n\n\nFile integrity\n\nfile_manifest_path follows the convention and exists;\nthe manifest’s SHA-256 matches manifest_sha256, and its line count matches file_count;\nfull verification of the raw files: python scripts/manifest.py --ds-iid … --release-slug … --check.",
     "crumbs": [
       "<span class='chapter-number'>13</span>  <span class='chapter-title'>Validation and review</span>"
     ]
@@ -1244,7 +1304,7 @@
     "href": "12-validation-review.html#conditional-role-validation",
     "title": "13  Validation and review",
     "section": "13.2 Conditional role validation",
-    "text": "13.2 Conditional role validation\nParty roles require richer validation because the legal role_code depends on role_schema.\nExample:\nrole_schema=credit\nshould trigger validation against:\nvocab/credit-roles.csv\nand, if populated, contribution degree should be checked against:\nvocab/credit-contribution-degree.csv\nThis is a planned enhancement to the generic validator.",
+    "text": "13.2 Conditional role validation\nThe legal role_code depends on role_schema: role_schema = credit means the code must exist in vocab/vocab--credit-roles.csv, and a contribution_degree must exist in vocab/vocab--credit-contribution-degree.csv. The validator implements this, and rejects a contribution_degree on any other schema.",
     "crumbs": [
       "<span class='chapter-number'>13</span>  <span class='chapter-title'>Validation and review</span>"
     ]
@@ -1314,7 +1374,7 @@
     "href": "13-governance-versioning.html#versioning-the-registry-standard",
     "title": "14  Governance and versioning",
     "section": "14.4 Versioning the registry standard",
-    "text": "14.4 Versioning the registry standard\nThe lab should tag releases of the template repository.\nA practical pattern could be:\nv0.x   active design / workshop phase\nv1.0   first stable registry standard\nv1.x   backward-compatible additions/clarifications\nv2.0   intentionally breaking schema changes\nThe exact versioning policy can be formalized later, but tagged states are valuable because project registries can say which template version they implement.",
+    "text": "14.4 Versioning the registry standard\nThe lab should tag releases of the template repository.\nA practical pattern could be:\nv0.x   active design / workshop phase\nv1.0   first stable registry standard\nv1.x   backward-compatible additions/clarifications\nv2.0   intentionally breaking schema changes\nTagged states are valuable because project registries say which template version they implement, in data-registry.toml:\n[registry]\nstandard = \"jelinski-lab-registry\"\nstandard_version = \"0.2.0\"\nA project that implements a version copies its registry/ dictionary, vocab--* vocabularies and core scripts unmodified; anything project-specific lives in project-prefixed files. Changes between versions are listed in CHANGELOG.md.",
     "crumbs": [
       "<span class='chapter-number'>14</span>  <span class='chapter-title'>Governance and versioning</span>"
     ]
@@ -1364,7 +1424,7 @@
     "href": "14-scripts-automation.html",
     "title": "15  Scripts and automation",
     "section": "",
-    "text": "15.1 Core generic tools",
+    "text": "15.1 Core generic tools\nAll core tools are standard-library Python 3.8+, find the project root through registry_paths.py, and read the directory layout from data-registry.toml.",
     "crumbs": [
       "<span class='chapter-number'>15</span>  <span class='chapter-title'>Scripts and automation</span>"
     ]
@@ -1374,7 +1434,7 @@
     "href": "14-scripts-automation.html#core-generic-tools",
     "title": "15  Scripts and automation",
     "section": "",
-    "text": "mint_ids.py\nPurpose:\n\nmint dataset IDs/IIDs;\nmint release IDs/slugs;\nmint party IDs/IIDs.\n\nTypical use:\npython scripts/mint_ids.py dataset kenai-wetlands\npython scripts/mint_ids.py release kenai-wetlands &lt;dataset-id&gt; --ingest 2026-09-15 --rev 1\npython scripts/mint_ids.py party jane-smith\nIDs should be minted by the tool rather than typed manually.\n\n\nmanifest.py\nPurpose:\n\nwalk a frozen raw release;\ncompute SHA-256 for each file;\nproduce a deterministic manifest;\nreport manifest hash, file count, and bytes.\n\nThe full production version should record project-relative paths and support verification.\n\n\nvalidate_registry.py\nPurpose:\n\ncompare CSV headers to the dictionary;\nenforce required fields;\nvalidate enums and vocabularies;\ncheck foreign keys;\nenforce path and identifier conventions;\neventually implement conditional role-schema validation.\n\nValidation should be run before registry changes are merged.",
+    "text": "registry_paths.py\nRoot discovery, layout, and project-relative POSIX paths. Every other script imports it. python scripts/registry_paths.py prints the resolved layout as a self-check.\n\n\nmint_ids.py\nMints dataset, release, party and role-assignment identifiers, and refuses duplicates already in the registry:\npython scripts/mint_ids.py concept kenai-wetlands                 # alias: dataset\npython scripts/mint_ids.py release kenai-wetlands &lt;dataset-id&gt; --ingest 2026-09-15 --rev 1\npython scripts/mint_ids.py party jane-smith\npython scripts/mint_ids.py uuid4                                  # e.g. role_assignment_id\nIDs should be minted by the tool rather than typed manually.\n\n\nmanifest.py\nHashes a frozen raw release into a deterministic SHA-256 manifest, prints the four integrity fields with a project-relative file_manifest_path, and verifies a release later:\npython scripts/manifest.py --ds-iid kenai-wetlands --release-slug kenai-wetlands--ing20260915--r001\npython scripts/manifest.py --ds-iid kenai-wetlands --release-slug kenai-wetlands--ing20260915--r001 --check\n\n\nvalidate_registry.py\nValidates the registry, the dictionaries and every vocabulary (see Validation and review). Exit code 0 = clean, 1 = errors, 2 = could not run. Run it before every commit.\nA project validator can build on it:\nfrom validate_registry import Report, run, check_rows\nrep = Report(); ctx = run(project_root(), rep)   # registry layer\n# ... project-specific checks using ctx[\"project_spec\"], ctx[\"vocabs\"], ctx[\"packages\"] ...\n\n\nbuild_field_tables.py\nRegenerates the handbook’s field-reference tables from the dictionary. Run it before rendering.",
     "crumbs": [
       "<span class='chapter-number'>15</span>  <span class='chapter-title'>Scripts and automation</span>"
     ]
@@ -1404,7 +1464,7 @@
     "href": "14-scripts-automation.html#running-scripts-from-anywhere",
     "title": "15  Scripts and automation",
     "section": "15.4 Running scripts from anywhere",
-    "text": "15.4 Running scripts from anywhere\nA mature template should include shared path-resolution logic so tools can locate the project root regardless of the current working directory.\nRegistry paths should always be written relative to the project root.",
+    "text": "15.4 Running scripts from anywhere\nregistry_paths.py locates the project root by walking up to data-registry.toml, so every tool runs from any directory inside a project. Registry paths are always written relative to the project root.",
     "crumbs": [
       "<span class='chapter-number'>15</span>  <span class='chapter-title'>Scripts and automation</span>"
     ]
@@ -1514,7 +1574,7 @@
     "href": "15-worked-example.html#step-8-role-evidence",
     "title": "16  Worked example",
     "section": "16.9 Step 8: role evidence",
-    "text": "16.9 Step 8: role evidence\nA defensible record might use:\nrole_basis  = source-declared\nrole_source = data/kenai-peat-depths/.../raw/README.txt\nThis is preferable to assigning roles solely because a person’s job title sounds compatible with a CRediT role.",
+    "text": "16.9 Step 8: role evidence\nA defensible record might use:\nrole_basis  = documented\nrole_source = data/kenai-peat-depths/.../raw/README.txt\nThis is preferable to assigning roles solely because a person’s job title sounds compatible with a CRediT role.",
     "crumbs": [
       "<span class='chapter-number'>16</span>  <span class='chapter-title'>Worked example</span>"
     ]
@@ -1534,7 +1594,7 @@
     "href": "15-worked-example.html#step-10-validate-and-commit",
     "title": "16  Worked example",
     "section": "16.11 Step 10: validate and commit",
-    "text": "16.11 Step 10: validate and commit\nRun validation, inspect the diff, and commit the registration.\nThe result is a release that can later be transformed and harmonized without losing the context of what originally entered the project.",
+    "text": "16.11 Step 10: validate and commit\nRun python scripts/validate_registry.py, inspect the diff, check the staged files for personal or restricted information, and commit the registration.\nThe result is a release that can later be transformed and harmonized without losing the context of what originally entered the project.",
     "crumbs": [
       "<span class='chapter-number'>16</span>  <span class='chapter-title'>Worked example</span>"
     ]
@@ -1542,121 +1602,41 @@
   {
     "objectID": "16-template-readiness.html",
     "href": "16-template-readiness.html",
-    "title": "17  Template readiness and remaining implementation work",
+    "title": "17  Release notes and remaining work",
     "section": "",
-    "text": "17.1 Architecture decisions already made\nThe intended standard is now:",
+    "text": "17.1 v0.2.0 (2026-11-14)\nv0.2.0 reconciles the September 2026 template with the working registry of the Alaska Soil Data Bank (AKSDB), the first project to register real datasets with it (14 releases, one carried through annotation), and adopts AKSDB’s tested scripts as the template’s core tools. The v0.1.0 readiness checklist is resolved as follows.\nNew in v0.2.0 beyond the checklist:",
     "crumbs": [
-      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Template readiness and remaining implementation work</span>"
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Release notes and remaining work</span>"
     ]
   },
   {
-    "objectID": "16-template-readiness.html#architecture-decisions-already-made",
-    "href": "16-template-readiness.html#architecture-decisions-already-made",
-    "title": "17  Template readiness and remaining implementation work",
+    "objectID": "16-template-readiness.html#v0.2.0-2026-11-14",
+    "href": "16-template-readiness.html#v0.2.0-2026-11-14",
+    "title": "17  Release notes and remaining work",
     "section": "",
-    "text": "no numeric prefixes on top-level directories;\nregistry/, vocab/, data/, scripts/, docs/;\nglossary moved to a separate repository;\nfive canonical registry CSV artifacts;\none common vocabulary schema;\ndictionary as the field-level specification for everything in registry/.",
+    "text": "v0.1.0 open item\nResolution in v0.2.0\n\n\n\n\nMerge the vocab-schema rows into the dictionary; table_iid vocab → vocab-schema\nDone; vocab--registry-table-iid lists vocab-schema\n\n\nNormalize null_values → null_tokens\nDone; null_tokens now has a pattern (none or pipe-delimited blank/nap/unk)\n\n\nRename ds_id_uuidv4, release_id_uuidv7, party_uuidv4, party_slug, eml_packageId\nDone: dataset_id, release_id, party_id, party_iid, eml_package_id\n\n\nRemove role_default from parties\nDone\n\n\nParty-role redesign\nDone, with readable references (ds_iid, release_slug, party_iid) rather than opaque IDs; rationale in ch. 6\n\n\nDecide on role-basis\nInline enum documented\\|inferred\\|confirmed; role_source required when documented\n\n\nCRediT vocabularies and conditional validation\nDone; CRediT is the only role schema in v0.2.0\n\n\nRemove vocab-- filename prefixes?\nKept, as an owner prefix: vocab--* lab-standard, &lt;prefix&gt;--vocab--* project-owned\n\n\nRemove numbered-directory assumptions from scripts\nDone differently: the layout is configuration (data-registry.toml [layout]), so any tree works\n\n\nManifest paths project-relative; manifest verification\nDone (manifest.py --check)\n\n\nValidate all vocab files against the vocab schema\nDone\n\n\nCompare documentation field tables against the dictionary\nDone permanently: the tables are generated (build_field_tables.py)\n\n\n\n\n\nrequired_from_status, a 13th dictionary column, makes stage-gated requirements machine-readable;\nan ordered release-status sequence: registered → acquired → extracted → inventoried → triaged →   annotated → mapped → harmonized → published, plus superseded and on-hold;\nsubject-based, two-level content domains (soil, permafrost, water, vegetation and their children), replacing the v0.1.0 mix of subject, method and format terms;\nthe term_code rule: kebab-case for lab and local vocabularies, canonical codes for adopted external standards; concept_iid is always {vocab_iid}--{code};\noptional project dictionaries, configured in data-registry.toml;\nmint_ids.py refuses duplicates and orders same-day releases by revision;\nvalidate_registry.py adds stage gating, row-width, pandas-NA, release-ID timestamp, manifest hash/count and vocabulary-schema checks, and can be imported by project validators.",
     "crumbs": [
-      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Template readiness and remaining implementation work</span>"
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Release notes and remaining work</span>"
     ]
   },
   {
-    "objectID": "16-template-readiness.html#reportedcreated-changes",
-    "href": "16-template-readiness.html#reportedcreated-changes",
-    "title": "17  Template readiness and remaining implementation work",
-    "section": "17.2 Reported/created changes",
-    "text": "17.2 Reported/created changes\nThese have been discussed or created during the registry design process:\n\nRemove numeric prefixes from registry/vocab directories.\nRename table-iid.csv to registry-table-iid.csv.\nCreate registry--vocab-schema.csv as a header-only schema file.\nDefine a rich common vocabulary structure.\nCreate draft CRediT role vocabulary.\nCreate draft CRediT contribution-degree vocabulary.\nDecide to maintain the glossary in a separate repository.\nDecide that one party-role row should represent one role assertion.\n\n\n\n\n\n\n\nNote\n\n\n\nItems marked complete above reflect design decisions and generated artifacts from the workshop preparation. Confirm that the corresponding files have actually been committed to the local repository before treating them as implemented.",
+    "objectID": "16-template-readiness.html#remaining-before-v1.0",
+    "href": "16-template-readiness.html#remaining-before-v1.0",
+    "title": "17  Release notes and remaining work",
+    "section": "17.2 Remaining before v1.0",
+    "text": "17.2 Remaining before v1.0\n\nRegister at least one dataset end to end from this template by someone other than its author, using only the handbook (the “ready for lab use” test below).\nDecide whether DataCite and EML role schemas are needed; if so, add their vocabularies.\nDecide the policy for how null, censored and below-detection values appear in harmonized product data (a project concern, but one every soil project meets).\nRe-render the PDF edition of the handbook (the HTML edition is current).\nLink the glossary repository from the handbook once it is published.",
     "crumbs": [
-      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Template readiness and remaining implementation work</span>"
-    ]
-  },
-  {
-    "objectID": "16-template-readiness.html#registrydictionary-updates-still-needed",
-    "href": "16-template-readiness.html#registrydictionary-updates-still-needed",
-    "title": "17  Template readiness and remaining implementation work",
-    "section": "17.3 Registry/dictionary updates still needed",
-    "text": "17.3 Registry/dictionary updates still needed\n\nMerge the 16 vocabulary-schema dictionary rows into the canonical registry--dictionary.csv.\nChange their table_iid from legacy vocab to vocab-schema.\nUpdate the dictionary’s table_iid vocab reference to registry-table-iid.csv.\nEnsure registry-table-iid.csv contains exactly the canonical registry artifact identifiers:\n\npackages\nparties\nparty-roles\ndictionary\nvocab-schema\n\nNormalize null_values / null_tokens to the chosen canonical field name null_tokens.",
-    "crumbs": [
-      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Template readiness and remaining implementation work</span>"
-    ]
-  },
-  {
-    "objectID": "16-template-readiness.html#identifier-naming-cleanup-still-needed",
-    "href": "16-template-readiness.html#identifier-naming-cleanup-still-needed",
-    "title": "17  Template readiness and remaining implementation work",
-    "section": "17.4 Identifier naming cleanup still needed",
-    "text": "17.4 Identifier naming cleanup still needed\nThe prototype files contain naming drift. The intended v1 convention is:\nds_id_uuidv4        -&gt; dataset_id\nrelease_id_uuidv7   -&gt; release_id\nparty_uuidv4        -&gt; party_id\nparty_slug/party_id -&gt; party_iid where the value is a readable IID\neml_packageId       -&gt; eml_package_id\nBefore v1:\n\nUpdate physical CSV headers.\nUpdate dictionary rows.\nUpdate scripts.\nMigrate existing registry records deliberately.\nUpdate validation.\nDocument the schema migration.",
-    "crumbs": [
-      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Template readiness and remaining implementation work</span>"
-    ]
-  },
-  {
-    "objectID": "16-template-readiness.html#parties-updates-still-needed",
-    "href": "16-template-readiness.html#parties-updates-still-needed",
-    "title": "17  Template readiness and remaining implementation work",
-    "section": "17.5 Parties updates still needed",
-    "text": "17.5 Parties updates still needed\n\nRemove role_default from registry--parties.csv.\nRemove role_default from the dictionary.\nConfirm person/organization requiredness rules.\nConfirm privacy guidance for email fields.",
-    "crumbs": [
-      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Template readiness and remaining implementation work</span>"
-    ]
-  },
-  {
-    "objectID": "16-template-readiness.html#party-role-redesign-still-needed",
-    "href": "16-template-readiness.html#party-role-redesign-still-needed",
-    "title": "17  Template readiness and remaining implementation work",
-    "section": "17.6 Party-role redesign still needed",
-    "text": "17.6 Party-role redesign still needed\nReplace the legacy role table with the target schema:\nrole_assignment_id\ndataset_id\nrelease_id\nparty_id\nrole_schema\nrole_code\ncontribution_degree\nrole_basis\nrole_source\nnotes\nThen:\n\nUpdate dictionary rows.\nMigrate any existing role rows.\nAdd UUID minting for role_assignment_id.\nUpdate validator foreign-key checks.\nImplement dataset-level vs. release-level role semantics.\nDecide and create role-basis.csv if adopted.",
-    "crumbs": [
-      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Template readiness and remaining implementation work</span>"
-    ]
-  },
-  {
-    "objectID": "16-template-readiness.html#credit-integration-still-needed",
-    "href": "16-template-readiness.html#credit-integration-still-needed",
-    "title": "17  Template readiness and remaining implementation work",
-    "section": "17.7 CRediT integration still needed",
-    "text": "17.7 CRediT integration still needed\n\nAdd credit-roles.csv to vocab/.\nAdd credit-contribution-degree.csv to vocab/.\nEnsure role-schema.csv contains credit.\nLink the role schema to the correct role vocabulary in validation/configuration.\nValidate role_code conditionally.\nValidate degree only when appropriate.\nPreserve canonical CRediT labels/definitions and source URLs.\nConfirm whether the registry will support DataCite and EML role vocabularies immediately or later.",
-    "crumbs": [
-      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Template readiness and remaining implementation work</span>"
-    ]
-  },
-  {
-    "objectID": "16-template-readiness.html#file-naming-cleanup",
-    "href": "16-template-readiness.html#file-naming-cleanup",
-    "title": "17  Template readiness and remaining implementation work",
-    "section": "17.8 File naming cleanup",
-    "text": "17.8 File naming cleanup\nThe final convention should be applied consistently.\nRecommended:\nregistry/\n    registry--packages.csv\n    registry--parties.csv\n    registry--party-roles.csv\n    registry--dictionary.csv\n    registry--vocab-schema.csv\n\nvocab/\n    registry-table-iid.csv\n    content-domains.csv\n    release-status.csv\n    role-schema.csv\n    credit-roles.csv\n    credit-contribution-degree.csv\n\nRemove legacy vocab-- filename prefixes if that is the final decision.\nUpdate every vocab_ref in the dictionary accordingly.\nUpdate scripts that assume old filenames.",
-    "crumbs": [
-      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Template readiness and remaining implementation work</span>"
-    ]
-  },
-  {
-    "objectID": "16-template-readiness.html#script-updates",
-    "href": "16-template-readiness.html#script-updates",
-    "title": "17  Template readiness and remaining implementation work",
-    "section": "17.9 Script updates",
-    "text": "17.9 Script updates\n\nRemove old numbered-directory assumptions.\nUpdate path-resolution code to the final tree.\nUpdate mint_ids.py field names.\nUpdate validate_registry.py for the final headers.\nAdd validation for all vocab files against registry--vocab-schema.csv.\nAdd conditional role-vocabulary validation.\nEnsure manifest paths are emitted project-relative rather than absolute.\nAdd manifest verification mode if the lightweight template script does not yet have it.",
-    "crumbs": [
-      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Template readiness and remaining implementation work</span>"
-    ]
-  },
-  {
-    "objectID": "16-template-readiness.html#documentation-synchronization",
-    "href": "16-template-readiness.html#documentation-synchronization",
-    "title": "17  Template readiness and remaining implementation work",
-    "section": "17.10 Documentation synchronization",
-    "text": "17.10 Documentation synchronization\nOnce the CSVs are migrated:\n\nCompare every documentation field table against the actual dictionary.\nRun a documentation link check.\nRender the Quarto book.\nTag the registry template version used by the documentation.",
-    "crumbs": [
-      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Template readiness and remaining implementation work</span>"
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Release notes and remaining work</span>"
     ]
   },
   {
     "objectID": "16-template-readiness.html#definition-of-ready-for-lab-use",
     "href": "16-template-readiness.html#definition-of-ready-for-lab-use",
-    "title": "17  Template readiness and remaining implementation work",
-    "section": "17.11 Definition of “ready for lab use”",
-    "text": "17.11 Definition of “ready for lab use”\nThe template is ready for broader lab adoption when:\n\nthe five registry artifacts exist with final headers;\nthe dictionary defines every one of those headers;\nall core vocabularies conform to registry--vocab-schema.csv;\nCRediT roles are wired into party-role validation;\nthe generic validator passes on a clean template;\nat least one real dataset has been registered end to end;\nanother lab member can complete a registration using the documentation without relying on undocumented oral instructions.",
+    "title": "17  Release notes and remaining work",
+    "section": "17.3 Definition of “ready for lab use”",
+    "text": "17.3 Definition of “ready for lab use”\nThe template is ready for broader lab adoption when:\n\nthe five registry artifacts exist with final headers; ✅\nthe dictionary defines every one of those headers; ✅\nall core vocabularies conform to registry--vocab-schema.csv; ✅\nCRediT roles are wired into party-role validation; ✅\nthe generic validator passes on a clean template; ✅\nat least one real dataset has been registered end to end; ✅ (AKSDB: 14 releases registered, mtj-permafrost-database r002 carried through annotation)\nanother lab member can complete a registration using the documentation without relying on undocumented oral instructions. ☐",
     "crumbs": [
-      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Template readiness and remaining implementation work</span>"
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Release notes and remaining work</span>"
     ]
   }
 ]

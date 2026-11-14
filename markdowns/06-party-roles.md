@@ -12,47 +12,34 @@ If one contributor performed three CRediT roles, create three rows.
 
 This makes role assertions independently searchable, attributable, reviewable, and citable.
 
-## Target v1 schema
+## Field reference
 
-| Field | Required | Type/domain | Meaning |
-| --- | --- | --- | --- |
-| role_assignment_id | yes | string / UUIDv4 | Stable opaque identifier for this one role assertion. |
-| dataset_id | yes | foreign key | Dataset concept to which the contribution applies. |
-| release_id | no | foreign key | Specific release to which the contribution applies. Blank means the assertion applies at the dataset level. |
-| party_id | yes | foreign key | Person or organization performing the role. |
-| role_schema | yes | vocab | Role system being used, e.g. `credit`, `datacite`, `eml`, or a designated local schema. |
-| role_code | yes | conditional vocab | Machine-readable role code valid under the selected `role_schema`. One row contains one role. |
-| contribution_degree | no | conditional vocab | Optional degree such as CRediT `lead`, `equal`, or `supporting` when supported by the role schema. |
-| role_basis | no | vocab / proposed | How the role was established, e.g. declared by source, publication, curator-assigned, or inferred. |
-| role_source | no | free text / path / identifier | Citation, URL, file path, or note pointing to the evidence for the role assertion. |
-| notes | no | free text | Additional context about the role assertion. |
-
-::: {.callout-warning}
-The current legacy party-role CSV and dictionary have not yet been migrated to this target schema. This chapter documents the recommended v1 design. Complete the migration before tagging the registry template as v1.0.
-:::
+{{< include _fields-party-roles.md >}}
 
 ## Dataset-level and release-level contributions
 
-`dataset_id` is always required.
+`ds_iid` is always required.
 
-`release_id` is optional:
+`release_slug` is optional:
 
-- blank `release_id` means the role applies to the dataset concept generally;
-- populated `release_id` means the role applies specifically to that release.
+- blank `release_slug` means the role applies to the dataset as a whole, across its releases;
+- a populated `release_slug` means the role applies to that release only, and it must be a release of `ds_iid`.
 
 This avoids a separate `role_scope` field while preserving an important distinction.
 
-## Why IDs rather than readable slugs?
+## Why readable identifiers rather than opaque IDs?
 
-Foreign-key relationships should use stable opaque identifiers:
+Party roles reference `ds_iid`, `release_slug` and `party_iid`, not `dataset_id`, `release_id` and
+`party_id`. This was weighed deliberately:
 
-- `dataset_id`;
-- `release_id`;
-- `party_id`.
+- **For opaque IDs:** a readable identifier could change (a misspelt `ds_iid` corrected before
+  publication), silently breaking references.
+- **For readable identifiers (chosen):** registry CSVs are edited and reviewed by people, and a row
+  reading `njelinski, credit, data-curation` can be checked at a glance; a row of three UUIDs cannot.
+  Readable identifiers are immutable once published, renames before publication are rare and
+  logged, and `validate_registry.py` reports every reference that does not resolve.
 
-Readable IIDs and slugs are still available in the related tables and can be joined for display.
-
-This avoids duplicating human-readable identifiers throughout relationship tables and reduces the chance that a spelling change breaks referential integrity.
+The opaque IDs remain the stable identities: they live in their own tables and never change.
 
 ## Role schemas
 
@@ -60,12 +47,11 @@ This avoids duplicating human-readable identifiers throughout relationship table
 
 Examples may include:
 
-- `credit`;
-- `datacite`;
-- `eml`;
+- `credit` (the only schema in v0.2.0);
+- `datacite` and `eml` (possible later additions);
 - a deliberately defined local role schema.
 
-The legal `role_schema` values live in `vocab/role-schema.csv`.
+The legal `role_schema` values live in `vocab/vocab--role-schema.csv`.
 
 `role_code` must then be validated against the vocabulary associated with that schema.
 
@@ -78,7 +64,7 @@ role_schema = credit
 role_code   = data-curation
 ```
 
-means that `data-curation` must exist in `vocab/credit-roles.csv`.
+means that `data-curation` must exist in `vocab/vocab--credit-roles.csv`.
 
 ## CRediT integration
 
@@ -87,8 +73,8 @@ CRediT is the Contributor Role Taxonomy standardized as ANSI/NISO Z39.104-2022. 
 The registry should include:
 
 ```text
-vocab/credit-roles.csv
-vocab/credit-contribution-degree.csv
+vocab/vocab--credit-roles.csv
+vocab/vocab--credit-contribution-degree.csv
 ```
 
 The canonical CRediT role vocabulary contains:
@@ -130,43 +116,32 @@ The field is optional. It should not be populated for a role schema that does no
 
 ## Role evidence
 
-A structured contributor system is much stronger if the source of a role assertion is visible.
+A structured contributor system is much stronger if the evidence for each assertion is visible:
 
-The target design therefore includes:
-
-- `role_basis` — how the role was established;
-- `role_source` — evidence or reference.
-
-A future `role-basis.csv` vocabulary might include values such as:
-
-```text
-source-declared
-contributor-declared
-publication
-curator-assigned
-inferred
-```
-
-The final terms should be reviewed before the vocabulary is adopted.
+- `role_basis` — how the role is known: `documented` (stated in a source document), `inferred`
+  (curator judgment from indirect evidence), or `confirmed` (confirmed by the party);
+- `role_source` — the evidence itself: a citation, document title or project-relative path.
+  Required when `role_basis = documented`.
 
 ## Example
 
-A contributor who led field collection and equally contributed to methodology would receive two rows:
+A contributor who led field collection and equally contributed to methodology receives two rows:
 
 ```text
-<uuid-1>,<dataset-id>,,<party-id>,credit,investigation,lead,publication,<doi>,...
-<uuid-2>,<dataset-id>,,<party-id>,credit,methodology,equal,publication,<doi>,...
+role_assignment_id,ds_iid,release_slug,party_iid,role_schema,role_code,contribution_degree,role_order,role_basis,role_source,notes
+<uuid-1>,kenai-peat-depths,,jsmith,credit,investigation,lead,,documented,"Smith et al. 2024, Methods",
+<uuid-2>,kenai-peat-depths,,jsmith,credit,methodology,equal,,documented,"Smith et al. 2024, Author contributions",
 ```
 
-## What still needs to be implemented for CRediT
+## Validation
 
-Before the template is complete:
+`validate_registry.py` checks that:
 
-1. Place `credit-roles.csv` in `vocab/`.
-2. Place `credit-contribution-degree.csv` in `vocab/`.
-3. Ensure `role-schema.csv` contains the `credit` term and identifies CRediT as the intended scheme.
-4. Update the party-role section of `registry--dictionary.csv` to the target schema.
-5. Remove `role_default` from the parties schema.
-6. Update validation so `role_code` is checked against the vocabulary associated with `role_schema`.
-7. Validate `contribution_degree` against the CRediT degree vocabulary when `role_schema=credit`.
-8. Decide whether to adopt a `role-basis.csv` vocabulary.
+- `ds_iid`, `release_slug` and `party_iid` resolve, and a `release_slug` belongs to its `ds_iid`;
+- `role_code` exists in the vocabulary for its `role_schema` (`credit` → `vocab--credit-roles`);
+- `contribution_degree` is used only with `role_schema = credit`;
+- `role_source` is present when `role_basis = documented`;
+- `role_assignment_id` is unique.
+
+CRediT is the only role schema in v0.2.0. DataCite and EML may be added in a later version; each new
+schema needs its own vocabulary and an entry in the validator's schema-to-vocabulary map.

@@ -239,7 +239,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./16-template-readiness.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Template readiness and remaining implementation work</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Release notes and remaining work</span></span></a>
   </div>
 </li>
     </ul>
@@ -300,11 +300,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="step-2-mint-identifiers" class="level2" data-number="11.3">
 <h2 data-number="11.3" class="anchored" data-anchor-id="step-2-mint-identifiers"><span class="header-section-number">11.3</span> Step 2: mint identifiers</h2>
 <p>For a new dataset:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/mint_ids.py dataset my-dataset</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/mint_ids.py concept my-dataset        <span class="co"># 'dataset' also works</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>For a release:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/mint_ids.py release   my-dataset   <span class="op">&lt;</span>existing-dataset-id<span class="op">&gt;</span>   --ingest 2026-09-15   <span class="at">--rev</span> 1</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>For a new party:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/mint_ids.py party jane-smith</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The script refuses to mint a <code>ds_iid</code>, <code>release_slug</code> or <code>party_iid</code> that already exists in the registry.</p>
 <p>Do not ask an LLM to invent UUIDs in prose when the project script is available.</p>
 </section>
 <section id="step-3-create-the-release-directory" class="level2" data-number="11.4">

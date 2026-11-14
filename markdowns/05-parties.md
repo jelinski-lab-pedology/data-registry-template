@@ -21,24 +21,12 @@ The party-roles table answers:
 
 > What did this party do, for which dataset or release?
 
-## Target field reference
+## Field reference
 
-| Field | Required | Type/domain | Meaning |
-| --- | --- | --- | --- |
-| party_id | yes | string / UUIDv4 | Stable opaque identifier for a person or organization. |
-| party_iid | yes | string / IID | Stable human-readable identifier in lowercase kebab-case; immutable and never reused. |
-| type | yes | enum | Whether the party is a `person` or `organization`. |
-| given_name | conditional | free text | Given name for a person. |
-| middle_name | no | free text | Middle name or initials for a person. |
-| surname | conditional | free text | Surname/family name for a person. |
-| org_name | conditional | free text | Official or preferred organization name when the party is an organization. |
-| email | no | free text | Contact email when appropriate to record and share. |
-| orcid | no | ORCID pattern | ORCID identifier for a person when available. |
-| organization | no | free text | Primary affiliation or organization for a person, when useful. |
-| notes | no | free text | Identity clarification, alternate forms, affiliation caveats, or other curation notes. |
+{{< include _fields-parties.md >}}
 
 ::: {.callout-note}
-The intended v1 schema removes `role_default`. Roles should not be treated as intrinsic properties of a party; context-specific contribution belongs in `registry--party-roles.csv`.
+v0.2.0 removed `role_default`. A role is not a property of a party; context-specific contribution belongs in `registry--party-roles.csv`.
 :::
 
 ## Person records
@@ -105,4 +93,4 @@ If two records may represent the same person but the evidence is uncertain, keep
 
 The registry should contain only contact/identity information that is appropriate for the research context.
 
-An email address is optional. Public persistent identifiers such as ORCID are generally preferable for long-term identity resolution when available.
+An email address is optional. Registry files may be published, so record only addresses the party is content to share. Public persistent identifiers such as ORCID are generally preferable for long-term identity resolution when available.

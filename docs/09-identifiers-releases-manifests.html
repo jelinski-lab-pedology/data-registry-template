@@ -205,7 +205,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./16-template-readiness.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Template readiness and remaining implementation work</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Release notes and remaining work</span></span></a>
   </div>
 </li>
     </ul>
@@ -255,7 +255,7 @@ release_id        UUIDv7</code></pre>
 <p>Examples:</p>
 <pre class="text"><code>ds_iid     = blm-aim
 party_iid  = njelinski</code></pre>
-<p>IIDs use lowercase kebab-case and should remain stable.</p>
+<p>IIDs use lowercase kebab-case and are immutable once published. Before publication a rename is possible if it is recorded and every reference updated; after publication, deprecate and mint a new identifier.</p>
 </section>
 </section>
 <section id="why-both" class="level2" data-number="10.2">
@@ -285,11 +285,15 @@ party_iid  = njelinski</code></pre>
 </section>
 <section id="uuidv7-release-ids" class="level2" data-number="10.5">
 <h2 data-number="10.5" class="anchored" data-anchor-id="uuidv7-release-ids"><span class="header-section-number">10.5</span> UUIDv7 release IDs</h2>
-<p>UUIDv7 provides a time-sortable identifier.</p>
-<p>The current minting approach embeds the delivery/ingest day in the UUIDv7 timestamp. The readable release slug remains the authoritative human sequence, especially when multiple releases are registered on the same day.</p>
+<p>UUIDv7 provides a time-sortable identifier. <code>mint_ids.py</code> embeds the <strong>ingest date</strong> at 00:00 UTC in the 48-bit timestamp, and puts the release revision in the 12-bit <code>rand_a</code> field (RFC 9562 §6.2 permits a counter there). Release IDs therefore sort by ingest date and, within one day, by revision.</p>
+<p><code>validate_registry.py</code> warns when a <code>release_id</code>’s embedded date differs from <code>ingest_date</code>.</p>
 </section>
-<section id="project-relative-paths" class="level2" data-number="10.6">
-<h2 data-number="10.6" class="anchored" data-anchor-id="project-relative-paths"><span class="header-section-number">10.6</span> Project-relative paths</h2>
+<section id="dates-in-file-and-directory-names" class="level2" data-number="10.6">
+<h2 data-number="10.6" class="anchored" data-anchor-id="dates-in-file-and-directory-names"><span class="header-section-number">10.6</span> Dates in file and directory names</h2>
+<p>Dates in names use the compact form <code>YYYYMMDD</code>, as release slugs already do (<code>--ing20260914--</code>), so names sort chronologically. Never <code>14SEP2026</code> or <code>2026-09-14</code> in a name. Dates <strong>inside</strong> files use ISO 8601 <code>YYYY-MM-DD</code>.</p>
+</section>
+<section id="project-relative-paths" class="level2" data-number="10.7">
+<h2 data-number="10.7" class="anchored" data-anchor-id="project-relative-paths"><span class="header-section-number">10.7</span> Project-relative paths</h2>
 <p>Paths recorded in registry metadata should be:</p>
 <ul>
 <li>relative to the project root;</li>
@@ -303,8 +307,8 @@ party_iid  = njelinski</code></pre>
 C:\Users\someone\project\data\...</code></pre>
 <p>Absolute local paths make a registry non-portable.</p>
 </section>
-<section id="raw-release-layout" class="level2" data-number="10.7">
-<h2 data-number="10.7" class="anchored" data-anchor-id="raw-release-layout"><span class="header-section-number">10.7</span> Raw release layout</h2>
+<section id="raw-release-layout" class="level2" data-number="10.8">
+<h2 data-number="10.8" class="anchored" data-anchor-id="raw-release-layout"><span class="header-section-number">10.8</span> Raw release layout</h2>
 <p>Recommended layout:</p>
 <pre class="text"><code>data/
 └── blm-aim/
@@ -314,15 +318,15 @@ C:\Users\someone\project\data\...</code></pre>
         ├── reference/
         └── blm-aim--ing20260914--r003.sha256</code></pre>
 </section>
-<section id="sha-256-manifest" class="level2" data-number="10.8">
-<h2 data-number="10.8" class="anchored" data-anchor-id="sha-256-manifest"><span class="header-section-number">10.8</span> SHA-256 manifest</h2>
+<section id="sha-256-manifest" class="level2" data-number="10.9">
+<h2 data-number="10.9" class="anchored" data-anchor-id="sha-256-manifest"><span class="header-section-number">10.9</span> SHA-256 manifest</h2>
 <p>The manifest contains one deterministic line per included file:</p>
 <pre class="text"><code>&lt;sha256&gt;  &lt;relative/path/inside/raw&gt;</code></pre>
 <p>The entries are sorted by path.</p>
 <p>A cryptographic hash changes when file content changes, making the manifest a strong way to detect whether a supposedly identical release has been altered.</p>
 </section>
-<section id="what-the-integrity-fields-mean" class="level2" data-number="10.9">
-<h2 data-number="10.9" class="anchored" data-anchor-id="what-the-integrity-fields-mean"><span class="header-section-number">10.9</span> What the integrity fields mean</h2>
+<section id="what-the-integrity-fields-mean" class="level2" data-number="10.10">
+<h2 data-number="10.10" class="anchored" data-anchor-id="what-the-integrity-fields-mean"><span class="header-section-number">10.10</span> What the integrity fields mean</h2>
 <section id="file_manifest_path" class="level3">
 <h3 class="anchored" data-anchor-id="file_manifest_path"><code>file_manifest_path</code></h3>
 <p>Where the manifest is located, relative to the project root.</p>
@@ -341,8 +345,8 @@ C:\Users\someone\project\data\...</code></pre>
 <p>Combined byte size of the represented files.</p>
 </section>
 </section>
-<section id="what-a-manifest-does-not-prove" class="level2" data-number="10.10">
-<h2 data-number="10.10" class="anchored" data-anchor-id="what-a-manifest-does-not-prove"><span class="header-section-number">10.10</span> What a manifest does not prove</h2>
+<section id="what-a-manifest-does-not-prove" class="level2" data-number="10.11">
+<h2 data-number="10.11" class="anchored" data-anchor-id="what-a-manifest-does-not-prove"><span class="header-section-number">10.11</span> What a manifest does not prove</h2>
 <p>A manifest proves byte identity, not scientific correctness.</p>
 <p>It does not establish that:</p>
 <ul>
@@ -354,8 +358,8 @@ C:\Users\someone\project\data\...</code></pre>
 </ul>
 <p>Those questions require provenance and review.</p>
 </section>
-<section id="verify-before-transforming" class="level2" data-number="10.11">
-<h2 data-number="10.11" class="anchored" data-anchor-id="verify-before-transforming"><span class="header-section-number">10.11</span> Verify before transforming</h2>
+<section id="verify-before-transforming" class="level2" data-number="10.12">
+<h2 data-number="10.12" class="anchored" data-anchor-id="verify-before-transforming"><span class="header-section-number">10.12</span> Verify before transforming</h2>
 <p>When possible:</p>
 <ol type="1">
 <li>acquire the release;</li>

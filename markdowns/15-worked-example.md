@@ -158,7 +158,7 @@ Create one row per role assertion.
 A defensible record might use:
 
 ```text
-role_basis  = source-declared
+role_basis  = documented
 role_source = data/kenai-peat-depths/.../raw/README.txt
 ```
 
@@ -179,6 +179,6 @@ These questions should be resolved explicitly rather than guessed.
 
 ## Step 10: validate and commit
 
-Run validation, inspect the diff, and commit the registration.
+Run `python scripts/validate_registry.py`, inspect the diff, check the staged files for personal or restricted information, and commit the registration.
 
 The result is a release that can later be transformed and harmonized without losing the context of what originally entered the project.

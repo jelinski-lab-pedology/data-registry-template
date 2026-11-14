@@ -1,170 +1,62 @@
-# Template readiness and remaining implementation work
+# Release notes and remaining work
 
-This chapter tracks the gap between the intended registry standard documented in this book and the current files that have evolved from AKSDB/JLDR prototypes.
+This chapter records where the template stands. The machine-readable history is `CHANGELOG.md` at
+the repository root; version tags mark each released state (`v0.1.0`, `v0.2.0`).
 
-It should be reviewed before the template repository is tagged as a stable release.
+## v0.2.0 (2026-11-14)
 
-## Architecture decisions already made
+v0.2.0 reconciles the September 2026 template with the working registry of the Alaska Soil Data Bank
+(AKSDB), the first project to register real datasets with it (14 releases, one carried through annotation), and adopts AKSDB's tested scripts as
+the template's core tools. The v0.1.0 readiness checklist is resolved as follows.
 
-The intended standard is now:
+| v0.1.0 open item | Resolution in v0.2.0 |
+|---|---|
+| Merge the vocab-schema rows into the dictionary; `table_iid` `vocab` → `vocab-schema` | Done; `vocab--registry-table-iid` lists `vocab-schema` |
+| Normalize `null_values` → `null_tokens` | Done; `null_tokens` now has a pattern (`none` or pipe-delimited `blank`/`nap`/`unk`) |
+| Rename `ds_id_uuidv4`, `release_id_uuidv7`, `party_uuidv4`, `party_slug`, `eml_packageId` | Done: `dataset_id`, `release_id`, `party_id`, `party_iid`, `eml_package_id` |
+| Remove `role_default` from parties | Done |
+| Party-role redesign | Done, with readable references (`ds_iid`, `release_slug`, `party_iid`) rather than opaque IDs; rationale in ch. 6 |
+| Decide on `role-basis` | Inline enum `documented\|inferred\|confirmed`; `role_source` required when documented |
+| CRediT vocabularies and conditional validation | Done; CRediT is the only role schema in v0.2.0 |
+| Remove `vocab--` filename prefixes? | **Kept, as an owner prefix**: `vocab--*` lab-standard, `<prefix>--vocab--*` project-owned |
+| Remove numbered-directory assumptions from scripts | Done differently: the layout is configuration (`data-registry.toml [layout]`), so any tree works |
+| Manifest paths project-relative; manifest verification | Done (`manifest.py --check`) |
+| Validate all vocab files against the vocab schema | Done |
+| Compare documentation field tables against the dictionary | Done permanently: the tables are generated (`build_field_tables.py`) |
 
-- no numeric prefixes on top-level directories;
-- `registry/`, `vocab/`, `data/`, `scripts/`, `docs/`;
-- glossary moved to a separate repository;
-- five canonical registry CSV artifacts;
-- one common vocabulary schema;
-- dictionary as the field-level specification for everything in `registry/`.
+New in v0.2.0 beyond the checklist:
 
-## Reported/created changes
+- `required_from_status`, a 13th dictionary column, makes stage-gated requirements machine-readable;
+- an ordered release-status sequence: `registered → acquired → extracted → inventoried → triaged →
+  annotated → mapped → harmonized → published`, plus `superseded` and `on-hold`;
+- subject-based, two-level content domains (`soil`, `permafrost`, `water`, `vegetation` and their
+  children), replacing the v0.1.0 mix of subject, method and format terms;
+- the `term_code` rule: kebab-case for lab and local vocabularies, canonical codes for adopted
+  external standards; `concept_iid` is always `{vocab_iid}--{code}`;
+- optional project dictionaries, configured in `data-registry.toml`;
+- `mint_ids.py` refuses duplicates and orders same-day releases by revision;
+- `validate_registry.py` adds stage gating, row-width, pandas-NA, release-ID timestamp, manifest
+  hash/count and vocabulary-schema checks, and can be imported by project validators.
 
-These have been discussed or created during the registry design process:
+## Remaining before v1.0
 
-- [x] Remove numeric prefixes from registry/vocab directories.
-- [x] Rename `table-iid.csv` to `registry-table-iid.csv`.
-- [x] Create `registry--vocab-schema.csv` as a header-only schema file.
-- [x] Define a rich common vocabulary structure.
-- [x] Create draft CRediT role vocabulary.
-- [x] Create draft CRediT contribution-degree vocabulary.
-- [x] Decide to maintain the glossary in a separate repository.
-- [x] Decide that one party-role row should represent one role assertion.
+- [ ] Register at least one dataset end to end **from this template** by someone other than its author,
+      using only the handbook (the "ready for lab use" test below).
+- [ ] Decide whether DataCite and EML role schemas are needed; if so, add their vocabularies.
+- [ ] Decide the policy for how null, censored and below-detection values appear in harmonized
+      *product* data (a project concern, but one every soil project meets).
+- [ ] Re-render the PDF edition of the handbook (the HTML edition is current).
+- [ ] Link the glossary repository from the handbook once it is published.
 
-::: {.callout-note}
-Items marked complete above reflect design decisions and generated artifacts from the workshop preparation. Confirm that the corresponding files have actually been committed to the local repository before treating them as implemented.
-:::
-
-## Registry/dictionary updates still needed
-
-- [ ] Merge the 16 vocabulary-schema dictionary rows into the canonical `registry--dictionary.csv`.
-- [ ] Change their `table_iid` from legacy `vocab` to `vocab-schema`.
-- [ ] Update the dictionary's `table_iid` vocab reference to `registry-table-iid.csv`.
-- [ ] Ensure `registry-table-iid.csv` contains exactly the canonical registry artifact identifiers:
-  - `packages`
-  - `parties`
-  - `party-roles`
-  - `dictionary`
-  - `vocab-schema`
-- [ ] Normalize `null_values` / `null_tokens` to the chosen canonical field name `null_tokens`.
-
-## Identifier naming cleanup still needed
-
-The prototype files contain naming drift. The intended v1 convention is:
-
-```text
-ds_id_uuidv4        -> dataset_id
-release_id_uuidv7   -> release_id
-party_uuidv4        -> party_id
-party_slug/party_id -> party_iid where the value is a readable IID
-eml_packageId       -> eml_package_id
-```
-
-Before v1:
-
-- [ ] Update physical CSV headers.
-- [ ] Update dictionary rows.
-- [ ] Update scripts.
-- [ ] Migrate existing registry records deliberately.
-- [ ] Update validation.
-- [ ] Document the schema migration.
-
-## Parties updates still needed
-
-- [ ] Remove `role_default` from `registry--parties.csv`.
-- [ ] Remove `role_default` from the dictionary.
-- [ ] Confirm person/organization requiredness rules.
-- [ ] Confirm privacy guidance for email fields.
-
-## Party-role redesign still needed
-
-Replace the legacy role table with the target schema:
-
-```text
-role_assignment_id
-dataset_id
-release_id
-party_id
-role_schema
-role_code
-contribution_degree
-role_basis
-role_source
-notes
-```
-
-Then:
-
-- [ ] Update dictionary rows.
-- [ ] Migrate any existing role rows.
-- [ ] Add UUID minting for `role_assignment_id`.
-- [ ] Update validator foreign-key checks.
-- [ ] Implement dataset-level vs. release-level role semantics.
-- [ ] Decide and create `role-basis.csv` if adopted.
-
-## CRediT integration still needed
-
-- [ ] Add `credit-roles.csv` to `vocab/`.
-- [ ] Add `credit-contribution-degree.csv` to `vocab/`.
-- [ ] Ensure `role-schema.csv` contains `credit`.
-- [ ] Link the role schema to the correct role vocabulary in validation/configuration.
-- [ ] Validate `role_code` conditionally.
-- [ ] Validate degree only when appropriate.
-- [ ] Preserve canonical CRediT labels/definitions and source URLs.
-- [ ] Confirm whether the registry will support DataCite and EML role vocabularies immediately or later.
-
-## File naming cleanup
-
-The final convention should be applied consistently.
-
-Recommended:
-
-```text
-registry/
-    registry--packages.csv
-    registry--parties.csv
-    registry--party-roles.csv
-    registry--dictionary.csv
-    registry--vocab-schema.csv
-
-vocab/
-    registry-table-iid.csv
-    content-domains.csv
-    release-status.csv
-    role-schema.csv
-    credit-roles.csv
-    credit-contribution-degree.csv
-```
-
-- [ ] Remove legacy `vocab--` filename prefixes if that is the final decision.
-- [ ] Update every `vocab_ref` in the dictionary accordingly.
-- [ ] Update scripts that assume old filenames.
-
-## Script updates
-
-- [ ] Remove old numbered-directory assumptions.
-- [ ] Update path-resolution code to the final tree.
-- [ ] Update `mint_ids.py` field names.
-- [ ] Update `validate_registry.py` for the final headers.
-- [ ] Add validation for all vocab files against `registry--vocab-schema.csv`.
-- [ ] Add conditional role-vocabulary validation.
-- [ ] Ensure manifest paths are emitted project-relative rather than absolute.
-- [ ] Add manifest verification mode if the lightweight template script does not yet have it.
-
-## Documentation synchronization
-
-Once the CSVs are migrated:
-
-- [ ] Compare every documentation field table against the actual dictionary.
-- [ ] Run a documentation link check.
-- [ ] Render the Quarto book.
-- [ ] Tag the registry template version used by the documentation.
-
-## Definition of “ready for lab use”
+## Definition of "ready for lab use"
 
 The template is ready for broader lab adoption when:
 
-1. the five registry artifacts exist with final headers;
-2. the dictionary defines every one of those headers;
-3. all core vocabularies conform to `registry--vocab-schema.csv`;
-4. CRediT roles are wired into party-role validation;
-5. the generic validator passes on a clean template;
-6. at least one real dataset has been registered end to end;
-7. another lab member can complete a registration using the documentation without relying on undocumented oral instructions.
+1. the five registry artifacts exist with final headers; ✅
+2. the dictionary defines every one of those headers; ✅
+3. all core vocabularies conform to `registry--vocab-schema.csv`; ✅
+4. CRediT roles are wired into party-role validation; ✅
+5. the generic validator passes on a clean template; ✅
+6. at least one real dataset has been registered end to end; ✅ (AKSDB: 14 releases registered, mtj-permafrost-database r002 carried through annotation)
+7. another lab member can complete a registration using the documentation without relying on
+   undocumented oral instructions. ☐

@@ -52,7 +52,15 @@ v1.x   backward-compatible additions/clarifications
 v2.0   intentionally breaking schema changes
 ```
 
-The exact versioning policy can be formalized later, but tagged states are valuable because project registries can say which template version they implement.
+Tagged states are valuable because project registries say which template version they implement, in `data-registry.toml`:
+
+```toml
+[registry]
+standard = "jelinski-lab-registry"
+standard_version = "0.2.0"
+```
+
+A project that implements a version copies its `registry/` dictionary, `vocab--*` vocabularies and core scripts **unmodified**; anything project-specific lives in project-prefixed files. Changes between versions are listed in `CHANGELOG.md`.
 
 ## Git workflow
 

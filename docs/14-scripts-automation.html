@@ -239,7 +239,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./16-template-readiness.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Template readiness and remaining implementation work</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Release notes and remaining work</span></span></a>
   </div>
 </li>
     </ul>
@@ -273,43 +273,37 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The registry standard is intentionally usable without a database server. Small command-line tools provide repeatable operations around CSV files and filesystem releases.</p>
 <section id="core-generic-tools" class="level2" data-number="15.1">
 <h2 data-number="15.1" class="anchored" data-anchor-id="core-generic-tools"><span class="header-section-number">15.1</span> Core generic tools</h2>
+<p>All core tools are standard-library Python 3.8+, find the project root through <code>registry_paths.py</code>, and read the directory layout from <code>data-registry.toml</code>.</p>
+<section id="registry_paths.py" class="level3">
+<h3 class="anchored" data-anchor-id="registry_paths.py"><code>registry_paths.py</code></h3>
+<p>Root discovery, layout, and project-relative POSIX paths. Every other script imports it. <code>python scripts/registry_paths.py</code> prints the resolved layout as a self-check.</p>
+</section>
 <section id="mint_ids.py" class="level3">
 <h3 class="anchored" data-anchor-id="mint_ids.py"><code>mint_ids.py</code></h3>
-<p>Purpose:</p>
-<ul>
-<li>mint dataset IDs/IIDs;</li>
-<li>mint release IDs/slugs;</li>
-<li>mint party IDs/IIDs.</li>
-</ul>
-<p>Typical use:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/mint_ids.py dataset kenai-wetlands</span>
+<p>Mints dataset, release, party and role-assignment identifiers, and refuses duplicates already in the registry:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/mint_ids.py concept kenai-wetlands                 <span class="co"># alias: dataset</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/mint_ids.py release kenai-wetlands <span class="op">&lt;</span>dataset-id<span class="op">&gt;</span> --ingest 2026-09-15 <span class="at">--rev</span> 1</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/mint_ids.py party jane-smith</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/mint_ids.py party jane-smith</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/mint_ids.py uuid4                                  <span class="co"># e.g. role_assignment_id</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>IDs should be minted by the tool rather than typed manually.</p>
 </section>
 <section id="manifest.py" class="level3">
 <h3 class="anchored" data-anchor-id="manifest.py"><code>manifest.py</code></h3>
-<p>Purpose:</p>
-<ul>
-<li>walk a frozen raw release;</li>
-<li>compute SHA-256 for each file;</li>
-<li>produce a deterministic manifest;</li>
-<li>report manifest hash, file count, and bytes.</li>
-</ul>
-<p>The full production version should record project-relative paths and support verification.</p>
+<p>Hashes a frozen raw release into a deterministic SHA-256 manifest, prints the four integrity fields with a <strong>project-relative</strong> <code>file_manifest_path</code>, and verifies a release later:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/manifest.py <span class="at">--ds-iid</span> kenai-wetlands <span class="at">--release-slug</span> kenai-wetlands--ing20260915--r001</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/manifest.py <span class="at">--ds-iid</span> kenai-wetlands <span class="at">--release-slug</span> kenai-wetlands--ing20260915--r001 <span class="at">--check</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </section>
 <section id="validate_registry.py" class="level3">
 <h3 class="anchored" data-anchor-id="validate_registry.py"><code>validate_registry.py</code></h3>
-<p>Purpose:</p>
-<ul>
-<li>compare CSV headers to the dictionary;</li>
-<li>enforce required fields;</li>
-<li>validate enums and vocabularies;</li>
-<li>check foreign keys;</li>
-<li>enforce path and identifier conventions;</li>
-<li>eventually implement conditional role-schema validation.</li>
-</ul>
-<p>Validation should be run before registry changes are merged.</p>
+<p>Validates the registry, the dictionaries and every vocabulary (see <em>Validation and review</em>). Exit code 0 = clean, 1 = errors, 2 = could not run. Run it before every commit.</p>
+<p>A project validator can build on it:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> validate_registry <span class="im">import</span> Report, run, check_rows</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>rep <span class="op">=</span> Report()<span class="op">;</span> ctx <span class="op">=</span> run(project_root(), rep)   <span class="co"># registry layer</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ... project-specific checks using ctx["project_spec"], ctx["vocabs"], ctx["packages"] ...</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="build_field_tables.py" class="level3">
+<h3 class="anchored" data-anchor-id="build_field_tables.py"><code>build_field_tables.py</code></h3>
+<p>Regenerates the handbook’s field-reference tables from the dictionary. Run it before rendering.</p>
 </section>
 </section>
 <section id="optionalsource-specific-tools" class="level2" data-number="15.2">
@@ -356,8 +350,7 @@ optional:
 </section>
 <section id="running-scripts-from-anywhere" class="level2" data-number="15.4">
 <h2 data-number="15.4" class="anchored" data-anchor-id="running-scripts-from-anywhere"><span class="header-section-number">15.4</span> Running scripts from anywhere</h2>
-<p>A mature template should include shared path-resolution logic so tools can locate the project root regardless of the current working directory.</p>
-<p>Registry paths should always be written relative to the project root.</p>
+<p><code>registry_paths.py</code> locates the project root by walking up to <code>data-registry.toml</code>, so every tool runs from any directory inside a project. Registry paths are always written relative to the project root.</p>
 </section>
 <section id="reproducibility" class="level2" data-number="15.5">
 <h2 data-number="15.5" class="anchored" data-anchor-id="reproducibility"><span class="header-section-number">15.5</span> Reproducibility</h2>

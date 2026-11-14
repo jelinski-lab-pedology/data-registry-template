@@ -27,7 +27,7 @@ By the end of the session, each project should have a cloned copy of this templa
 Do not use `NA`, `N/A`, `NULL`, `None`, or `-9999` in registry tables.
 
 ## Lists in cells
-When a registry field intentionally stores multiple values, use a pipe with **no padding**: `soil|hydrology|geospatial`. Never use comma-separated pseudo-lists.
+When a registry field intentionally stores multiple values, use a pipe with **no padding**: `soil-carbon|permafrost-activelayer|vegetation`. Never use comma-separated pseudo-lists.
 
 ## Naming
 - CSV columns: `snake_case`.
@@ -37,4 +37,4 @@ When a registry field intentionally stores multiple values, use a pipe with **no
 - Paths recorded in registry metadata are relative to the project root and use POSIX `/` separators.
 
 ## Glossary workflow
-Copy `glossary/term-template.md` to `glossary/terms/<term-iid>.md`, edit one concept only, then run `python scripts/build_glossary.py`. Commit the term card, rebuilt `glossary.csv`, and `glossary--compiled.md` together.
+The glossary lives in its own repository; follow that repository's README to add or revise a term card.

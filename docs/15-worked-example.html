@@ -239,7 +239,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./16-template-readiness.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Template readiness and remaining implementation work</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Release notes and remaining work</span></span></a>
   </div>
 </li>
     </ul>
@@ -379,7 +379,7 @@ role_code   = methodology</code></pre>
 <section id="step-8-role-evidence" class="level2" data-number="16.9">
 <h2 data-number="16.9" class="anchored" data-anchor-id="step-8-role-evidence"><span class="header-section-number">16.9</span> Step 8: role evidence</h2>
 <p>A defensible record might use:</p>
-<pre class="text"><code>role_basis  = source-declared
+<pre class="text"><code>role_basis  = documented
 role_source = data/kenai-peat-depths/.../raw/README.txt</code></pre>
 <p>This is preferable to assigning roles solely because a person’s job title sounds compatible with a CRediT role.</p>
 </section>
@@ -398,7 +398,7 @@ role_source = data/kenai-peat-depths/.../raw/README.txt</code></pre>
 </section>
 <section id="step-10-validate-and-commit" class="level2" data-number="16.11">
 <h2 data-number="16.11" class="anchored" data-anchor-id="step-10-validate-and-commit"><span class="header-section-number">16.11</span> Step 10: validate and commit</h2>
-<p>Run validation, inspect the diff, and commit the registration.</p>
+<p>Run <code>python scripts/validate_registry.py</code>, inspect the diff, check the staged files for personal or restricted information, and commit the registration.</p>
 <p>The result is a release that can later be transformed and harmonized without losing the context of what originally entered the project.</p>
 
 
@@ -799,8 +799,8 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./16-template-readiness.html" class="pagination-link" aria-label="Template readiness and remaining implementation work">
-        <span class="nav-page-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Template readiness and remaining implementation work</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./16-template-readiness.html" class="pagination-link" aria-label="Release notes and remaining work">
+        <span class="nav-page-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Release notes and remaining work</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
