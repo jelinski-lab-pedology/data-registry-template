@@ -3,6 +3,14 @@
 Versions of the Jelinski Lab data registry standard. Projects declare the version they implement in
 `data-registry.toml` (`[registry] standard_version`).
 
+## 0.2.1 (2026-11-14)
+
+Vocabularies can adopt UCUM units. Not breaking: every 0.2.0 vocabulary stays valid.
+- `term_code` pattern also allows `%`, `[ ]`, `{ }` and `/` (UCUM `%`, `[degF]`, `cmol{c}.kg-1`).
+- `concept_iid` code = `concept_code(term_code)`: lowercased, `%` → `pct`, brackets and braces
+  removed, `_` and `/` → `-`. Identical to 0.2.0 for every code 0.2.0 allowed.
+- `validate_registry.py` exports `concept_code()`. Handbook ch. 8 updated.
+
 ## 0.2.0 (2026-11-14)
 
 Reconciled with the AKSDB working registry (14 registered releases), the first real use of the template.

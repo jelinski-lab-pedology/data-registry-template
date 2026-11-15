@@ -280,7 +280,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>pattern</td>
 <td>none</td>
-<td>Stable, globally unique identifier for the concept. <em>Form {vocab_iid}–{code}: vocab_iid is the filename stem without its vocab– or {project}–vocab– prefix; code is the term_code lowercased (e.g.&nbsp;texture–cos). Immutable; never reused.</em></td>
+<td>Stable, globally unique identifier for the concept. <em>Form {vocab_iid}–{code}: vocab_iid is the filename stem without its vocab– or {project}–vocab– prefix; code is the term_code lowercased, with % written pct, brackets and braces removed, and _ or / written - (e.g.&nbsp;texture–cos, units–pct, units–degf). Two term codes that differ only in case cannot share a file. Immutable; never reused.</em></td>
 </tr>
 <tr class="even">
 <td>2</td>
@@ -289,7 +289,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>pattern</td>
 <td>none</td>
-<td>Machine-readable value stored in fields this vocabulary governs. <em>Lab-standard (vocab–</em>) and project-local vocabularies use lowercase kebab-case. Vocabularies adopting an external standard keep its canonical codes, e.g.&nbsp;NRCS S, COS, H1. Unique within the file.*</td>
+<td>Machine-readable value stored in fields this vocabulary governs. <em>Lab-standard (vocab–</em>) and project-local vocabularies use lowercase kebab-case. Vocabularies adopting an external standard keep its canonical codes, e.g.&nbsp;NRCS S, COS, H1; UCUM %, uS.cm-1, [degF], cmol{c}.kg-1. Unique within the file.*</td>
 </tr>
 <tr class="odd">
 <td>3</td>
@@ -445,16 +445,19 @@ ul.task-list li input[type="checkbox"] {
 <p>The machine-readable value stored in a governed field, e.g.&nbsp;<code>data-curation</code>. Codes are unique within a vocabulary file.</p>
 <ul>
 <li><strong>Lab-standard and locally defined vocabularies</strong> use lowercase kebab-case (<code>soil-carbon</code>, <code>on-hold</code>). The validator enforces this for every <code>vocab--*.csv</code> file.</li>
-<li><strong>A vocabulary that adopts an external standard keeps that standard’s canonical codes</strong>, case and all, because source data store exactly those codes: NRCS texture <code>S</code>, <code>COS</code>, <code>LVFS</code>; von Post <code>H1</code>. Re-coding them would make every source value need a translation. The dictionary’s <code>term_code</code> pattern, <code>^[A-Za-z0-9]+([._-][A-Za-z0-9]+)*$</code>, allows this.</li>
+<li><strong>A vocabulary that adopts an external standard keeps that standard’s canonical codes</strong>, case and all, because source data store exactly those codes: NRCS texture <code>S</code>, <code>COS</code>, <code>LVFS</code>; von Post <code>H1</code>. Re-coding them would make every source value need a translation. The same holds for UCUM units (<code>%</code>, <code>uS.cm-1</code>, <code>[degF]</code>, <code>cmol{c}.kg-1</code>), which are case-sensitive: <code>uS</code> is microsiemens, <code>us</code> microseconds. The dictionary’s <code>term_code</code> pattern, <code>^[A-Za-z0-9%\[\]{}]+([._/-][A-Za-z0-9%\[\]{}]+)*$</code>, allows both.</li>
 </ul>
 </section>
 <section id="concept_iid" class="level3">
 <h3 class="anchored" data-anchor-id="concept_iid"><code>concept_iid</code></h3>
 <p>A stable identifier for the concept itself, always lowercase:</p>
 <pre class="text"><code>{vocab_iid}--{code}</code></pre>
-<p>where <code>vocab_iid</code> is the filename stem without its owner prefix, and <code>code</code> is the <code>term_code</code> lowercased:</p>
+<p>where <code>vocab_iid</code> is the filename stem without its owner prefix, and <code>code</code> is the <code>term_code</code> lowercased, with <code>%</code> written <code>pct</code>, brackets and braces removed, and <code>_</code> or <code>/</code> written <code>-</code>:</p>
 <pre class="text"><code>vocab--credit-roles.csv           data-curation  →  credit-roles--data-curation
-aksdb--vocab--texture.csv         COS            →  texture--cos</code></pre>
+aksdb--vocab--texture.csv         COS            →  texture--cos
+aksdb--vocab--units.csv           [degF]         →  units--degf
+aksdb--vocab--units.csv           %              →  units--pct</code></pre>
+<p>Because the code is lowercased, two term codes that differ only in case (UCUM <code>uS</code> and <code>us</code>) cannot share a vocabulary file; the validator reports the duplicate <code>concept_iid</code>.</p>
 <p>The validator checks that every <code>concept_iid</code> follows this rule, so it can be derived rather than invented. <code>broader_id</code>, <code>related_ids</code> and <code>replaced_by</code> hold <code>concept_iid</code> values.</p>
 </section>
 </section>

@@ -3,6 +3,11 @@
 This chapter records where the template stands. The machine-readable history is `CHANGELOG.md` at
 the repository root; version tags mark each released state (`v0.1.0`, `v0.2.0`).
 
+## v0.2.1 (2026-11-14)
+
+UCUM units can be a vocabulary: the `term_code` pattern allows `%`, brackets, braces and `/`, and
+`concept_iid` codes are derived by `concept_code()` (`%` → `pct`, `[degF]` → `degf`). See ch. 8.
+
 ## v0.2.0 (2026-11-14)
 
 v0.2.0 reconciles the September 2026 template with the working registry of the Alaska Soil Data Bank

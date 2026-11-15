@@ -25,7 +25,7 @@ Checks
   party-roles   unique ids; references resolve; release belongs to dataset;
                 role_code in the role_schema vocabulary; role_source present
                 when role_basis = documented
-  vocabularies  header = vocab schema; concept_iid = {vocab_iid}--{code};
+  vocabularies  header = vocab schema; concept_iid = {vocab_iid}--{concept_code(code)};
                 unique ids and codes; broader_id / replaced_by resolve; lab
                 vocabularies (vocab--*) use lowercase kebab-case codes
 
@@ -63,6 +63,14 @@ NULL_TOKENS = {"nap", "unk"}
 PANDAS_NA = {"#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN", "-NaN", "-nan", "1.#IND",
              "1.#QNAN", "<NA>", "N/A", "NA", "NULL", "NaN", "None", "n/a", "nan", "null"}
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+
+def concept_code(term_code):
+    """The code part of a concept_iid: term_code lowercased, % -> pct, brackets and
+    braces removed, _ and / -> -  (texture COS -> cos; UCUM [degF] -> degf, % -> pct)."""
+    s = term_code.lower().replace("%", "pct")
+    s = re.sub(r"[\[\]{}()]", "", s)
+    return re.sub(r"[_/]", "-", s)
 REGISTRY_TABLES = ("packages", "parties", "party-roles")
 ROLE_VOCAB = {"credit": "vocab--credit-roles"}          # role_schema -> vocabulary
 OUT_OF_SEQUENCE = {"superseded", "on-hold"}             # release states outside the stage order
@@ -247,7 +255,7 @@ def load_vocabs(root, rep, vspec):
                              key="deprecated term with no replaced_by")
             if lab and code and not KEBAB.match(code):
                 rep.error(p.name, f"row {i}: lab vocabulary term_code {code!r} is not lowercase kebab-case")
-            expect = f"{vid}--{code.lower()}"
+            expect = f"{vid}--{concept_code(code)}"
             if code and cid != expect:
                 rep.error(p.name, f"row {i}: concept_iid {cid!r} should be {expect!r}",
                           key="concept_iid not {vocab_iid}--{code}")

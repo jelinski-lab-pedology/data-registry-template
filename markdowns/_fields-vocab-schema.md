@@ -2,8 +2,8 @@
 
 | # | Field | Required | Required from | Domain | Nulls | Meaning |
 |---|---|---|---|---|---|---|
-| 1 | `concept_iid` | yes |  | pattern | none | Stable, globally unique identifier for the concept. *Form {vocab_iid}--{code}: vocab_iid is the filename stem without its vocab-- or {project}--vocab-- prefix; code is the term_code lowercased (e.g. texture--cos). Immutable; never reused.* |
-| 2 | `term_code` | yes |  | pattern | none | Machine-readable value stored in fields this vocabulary governs. *Lab-standard (vocab--*) and project-local vocabularies use lowercase kebab-case. Vocabularies adopting an external standard keep its canonical codes, e.g. NRCS S, COS, H1. Unique within the file.* |
+| 1 | `concept_iid` | yes |  | pattern | none | Stable, globally unique identifier for the concept. *Form {vocab_iid}--{code}: vocab_iid is the filename stem without its vocab-- or {project}--vocab-- prefix; code is the term_code lowercased, with % written pct, brackets and braces removed, and _ or / written - (e.g. texture--cos, units--pct, units--degf). Two term codes that differ only in case cannot share a file. Immutable; never reused.* |
+| 2 | `term_code` | yes |  | pattern | none | Machine-readable value stored in fields this vocabulary governs. *Lab-standard (vocab--*) and project-local vocabularies use lowercase kebab-case. Vocabularies adopting an external standard keep its canonical codes, e.g. NRCS S, COS, H1; UCUM %, uS.cm-1, [degF], cmol{c}.kg-1. Unique within the file.* |
 | 3 | `pref_label` | yes |  | free text | none | Preferred human-readable label. |
 | 4 | `alt_labels` | no |  | free text | blank\|nap\|unk | Synonyms, abbreviations, spelling and case variants, source-specific renderings. *Unpadded pipe between values. Alternative labels are not additional legal term codes.* |
 | 5 | `definition` | yes |  | free text | none | What the concept means, independent of the source that prompted it. *Use the canonical wording when adopting an external standard.* |

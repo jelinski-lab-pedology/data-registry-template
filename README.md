@@ -1,6 +1,6 @@
 # Jelinski Pedology Group Data Registry
 
-A shared, machine-readable registry standard for documenting datasets used across Jelinski Pedology Group research projects. **Version 0.2.0** (see [CHANGELOG.md](CHANGELOG.md)).
+A shared, machine-readable registry standard for documenting datasets used across Jelinski Pedology Group research projects. **Version 0.2.1** (see [CHANGELOG.md](CHANGELOG.md)).
 
 The registry makes dataset identity, provenance, releases, rights, integrity, controlled terms and contributor roles explicit **before** source data are harmonized, analyzed or transformed. The system of record is a set of version-controlled CSV files, controlled vocabularies and standard-library Python tools. The handbook (`markdowns/`, rendered to `docs/`) explains it in full.
 

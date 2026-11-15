@@ -1,6 +1,6 @@
 # Lab Data Registry
 
-*Registry standard version 0.2.0 (2026-11-14). Changes are listed in `CHANGELOG.md` at the repository root.*
+*Registry standard version 0.2.1 (2026-11-14). Changes are listed in `CHANGELOG.md` at the repository root.*
 
 The **Lab Data Registry** is a standardized, machine-readable system for documenting datasets that enter research projects in the lab. Its purpose is to make the identity, provenance, content, rights, integrity, and human contributions associated with a dataset explicit **before** the data are harmonized, analyzed, or transformed.
 

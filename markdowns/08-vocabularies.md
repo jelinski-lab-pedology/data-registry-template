@@ -61,8 +61,10 @@ a vocabulary file.
   `on-hold`). The validator enforces this for every `vocab--*.csv` file.
 - **A vocabulary that adopts an external standard keeps that standard's canonical codes**, case and
   all, because source data store exactly those codes: NRCS texture `S`, `COS`, `LVFS`; von Post `H1`.
-  Re-coding them would make every source value need a translation. The dictionary's `term_code`
-  pattern, `^[A-Za-z0-9]+([._-][A-Za-z0-9]+)*$`, allows this.
+  Re-coding them would make every source value need a translation. The same holds for UCUM units
+  (`%`, `uS.cm-1`, `[degF]`, `cmol{c}.kg-1`), which are case-sensitive: `uS` is microsiemens, `us`
+  microseconds. The dictionary's `term_code` pattern, `^[A-Za-z0-9%\[\]{}]+([._/-][A-Za-z0-9%\[\]{}]+)*$`,
+  allows both.
 
 ### `concept_iid`
 
@@ -73,12 +75,17 @@ A stable identifier for the concept itself, always lowercase:
 ```
 
 where `vocab_iid` is the filename stem without its owner prefix, and `code` is the `term_code`
-lowercased:
+lowercased, with `%` written `pct`, brackets and braces removed, and `_` or `/` written `-`:
 
 ```text
 vocab--credit-roles.csv           data-curation  →  credit-roles--data-curation
 aksdb--vocab--texture.csv         COS            →  texture--cos
+aksdb--vocab--units.csv           [degF]         →  units--degf
+aksdb--vocab--units.csv           %              →  units--pct
 ```
+
+Because the code is lowercased, two term codes that differ only in case (UCUM `uS` and `us`) cannot
+share a vocabulary file; the validator reports the duplicate `concept_iid`.
 
 The validator checks that every `concept_iid` follows this rule, so it can be derived rather than
 invented. `broader_id`, `related_ids` and `replaced_by` hold `concept_iid` values.
