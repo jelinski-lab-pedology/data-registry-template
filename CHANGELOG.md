@@ -5,7 +5,7 @@ Versions of the Jelinski Lab data registry standard. Projects declare the versio
 
 ## 0.3.0 (2026-11-29)
 
-Partial dates are written in full. **Breaking:** a truncated date that 0.2.x accepted (`2012`, `1995-01`)
+Partial dates are written in full with yyy-mm-dd required and if unknown then X. **Breaking:** a truncated date that 0.2.x accepted (`2012`, `1995-01`)
 no longer validates.
 - `coverage_start`, `coverage_end`, `published_date`: pattern
   `^\d{4}-(?:(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01]|XX)|XX-XX)$`. An unknown month or day is `XX`
