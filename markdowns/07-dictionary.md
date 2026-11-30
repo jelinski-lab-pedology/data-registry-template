@@ -159,9 +159,18 @@ None
 -9999
 ```
 
+A **code** that a reader would take for a null gets another code: natron is `NTR`, not `NA`, because
+pandas and R read `NA` as missing.
+
+## Booleans
+
+A `boolean` column holds `1` (yes) or `0` (no); blank means not recorded. Never `true|false`, `Y|N` or `T|F`.
+
 ## Changing the dictionary
 
-Changing the dictionary changes the registry standard.
+Changing the dictionary changes the registry standard. Edit its CSV, and every registry CSV, with a CSV
+library (Python `csv`, R `readr`), never with text substitution: a comma in an unquoted field silently
+splits it.
 
 Therefore:
 

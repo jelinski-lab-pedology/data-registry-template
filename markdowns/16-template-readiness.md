@@ -3,6 +3,11 @@
 This chapter records where the template stands. The machine-readable history is `CHANGELOG.md` at
 the repository root; version tags mark each released state (`v0.1.0`, `v0.2.0`).
 
+## v0.3.0 (2026-11-29)
+
+Partial dates in full with `XX` (`2009-XX-XX`), from AKSDB decision D86; booleans `0|1`; codes that read as
+nulls; edit CSVs with a CSV library. Breaking for registries holding truncated dates: see `CHANGELOG.md`.
+
 ## v0.2.1 (2026-11-14)
 
 UCUM units can be a vocabulary: the `term_code` pattern allows `%`, brackets, braces and `/`, and

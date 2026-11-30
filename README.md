@@ -56,8 +56,9 @@ The full workflow, the review checklists and the LLM-assisted first-pass prompts
 
 - **Identifiers:** `*_id` = opaque UUID (`dataset_id`, `party_id`, `role_assignment_id` v4; `release_id` v7). `*_iid` = readable, lowercase kebab-case, immutable once published. `release_slug` = `{ds_iid}--ing{YYYYMMDD}--r{NNN}`.
 - **Nulls:** blank = not yet determined · `nap` = not applicable · `unk` = investigated, undeterminable. Never `NA`, `N/A`, `NULL`, `None` or `-9999`.
-- **CSV:** UTF-8 without BOM, `\n` line endings, one header row; multi-valued cells use unpadded pipes: `soil-carbon|vegetation`.
-- **Dates:** inside files ISO `YYYY-MM-DD` (partial `YYYY`, `YYYY-MM` where allowed); in file and directory names `YYYYMMDD`.
+- **CSV:** UTF-8 without BOM, `\n` line endings, one header row; multi-valued cells use unpadded pipes: `soil-carbon|vegetation`. Edit with a CSV library, never with text substitution: a comma in an unquoted field silently splits it.
+- **Booleans:** `0|1` (`1` = yes); blank = not recorded.
+- **Dates:** inside files ISO `YYYY-MM-DD`, always in full; an unknown month or day is `XX` (`2009-07-XX`, `2009-XX-XX`), never truncated (`2009`) or `00`; in file and directory names `YYYYMMDD`.
 - **Paths:** relative to the project root, POSIX separators.
 - **Vocabularies:** 16-column schema; `concept_iid` = `{vocab_iid}--{code}`; kebab-case codes for lab and local vocabularies, canonical codes kept for adopted external standards.
 - **Stage gating:** a conditional column becomes required once a release reaches the `release_status` named in the dictionary's `required_from_status`.

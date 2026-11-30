@@ -6,9 +6,9 @@ project:
 book:
   title: "Jelinski Pedology Group Data Registry Handbook"
   author: "Nic Jelinski"
-  date: "2026-11-14"
+  date: "2026-11-29"
   cover-image: "open-science-badge.png"
-  number: "0.2"
+  number: "0.3"
   search: true
   #navbar: 
     #right: 

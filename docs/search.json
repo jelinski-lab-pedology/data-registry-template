@@ -354,7 +354,7 @@
     "href": "04-packages.html#field-reference",
     "title": "5  Packages: datasets and releases",
     "section": "5.2 Field reference",
-    "text": "5.2 Field reference\nThe table below is generated from registry--dictionary.csv. Required from names the release_status at which a conditional column must be filled (see Release status).\n\n\n\n\n\n\n\n\n\n\n\n\n\n#\nField\nRequired\nRequired from\nDomain\nNulls\nMeaning\n\n\n\n\n1\ndataset_id\nyes\n\npattern\nnone\nOpaque UUIDv4 identifying the dataset concept. Minted once per dataset and copied onto every release row.\n\n\n2\nds_iid\nyes\n\npattern\nnone\nHuman-readable dataset identifier. Immutable, globally unique, never reused.\n\n\n3\nrelease_id\nconditional\nacquired\npattern\nblank|nap\nOpaque UUIDv7 identifying one acquired release. The ingest date is embedded at 00:00 UTC, so releases sort chronologically. Blank is legal only for a reserved dataset concept with release_status = registered and no release yet acquired.\n\n\n4\nrelease_slug\nconditional\nacquired\npattern\nblank|nap\nReadable release identifier: {ds_iid}–ing{YYYYMMDD}–r{NNN}. Blank is legal only for a reserved dataset concept with release_status = registered and no release yet acquired.\n\n\n5\ntitle\nyes\n\nfree text\nnone\nTitle of the dataset or release as the source names it.\n\n\n6\nabstract\nyes\n\nfree text\nnone\nWhat the dataset contains and why it exists.\n\n\n7\npurpose\nno\n\nfree text\nblank|nap|unk\nWhy the lab holds or uses this release.\n\n\n8\nsource_org\nyes\n\nfree text\nnap|unk\nOrganization or affiliation that produced or supplied the data.\n\n\n9\nsource_citation\nyes\n\nfree text\nnap|unk\nThe producer’s preferred citation, in the source’s own wording. Do not construct a citation where the source gives none; use unk.\n\n\n10\nlanding_page_url\nno\n\nfree text\nblank|nap|unk\nPublic landing page, if one exists.\n\n\n11\ndoi\nno\n\nfree text\nblank|nap|unk\nDOI of this or a closely related public record. Use nap where snapshots are not independently published.\n\n\n12\neml_package_id\nno\n\nfree text\nblank|nap|unk\nIdentifier if published as an EML package.\n\n\n13\nrepo_scope\nno\n\nfree text\nblank|nap|unk\nRepository or platform holding a related record.\n\n\n14\nrepo_identifier\nno\n\nfree text\nblank|nap|unk\nIdentifier within repo_scope.\n\n\n15\nrepo_revision\nno\n\nfree text\nblank|nap|unk\nRevision or version within repo_scope.\n\n\n16\ncoverage_start\nconditional\ninventoried\npattern\nblank|nap|unk\nEarliest observation date. Partial ISO dates (YYYY, YYYY-MM) are legal and are not padded. Compute from the data with sentinel auditing, never a naive min/max.\n\n\n17\ncoverage_end\nconditional\ninventoried\npattern\nblank|nap|unk\nLatest observation date. Partial ISO dates (YYYY, YYYY-MM) are legal and are not padded. Compute from the data with sentinel auditing, never a naive min/max.\n\n\n18\npublished_date\nno\n\npattern\nblank|nap|unk\nDate the source published or supplied the release. Partial ISO dates are legal.\n\n\n19\ningest_date\nconditional\nacquired\npattern\nblank|nap|unk\nDate the lab received the release. Matches the date in release_slug and the timestamp embedded in release_id.\n\n\n20\ngeo_description\nconditional\ninventoried\nfree text\nblank|nap|unk\nProse description of spatial coverage.\n\n\n21\nwest\nno\n\nfloat -180..180\nblank|nap|unk\nWesternmost longitude, WGS84 decimal degrees. Compute from the data with sentinel auditing.\n\n\n22\neast\nno\n\nfloat -180..180\nblank|nap|unk\nEasternmost longitude, WGS84 decimal degrees. Compute from the data with sentinel auditing.\n\n\n23\nsouth\nno\n\nfloat -90..90\nblank|nap|unk\nSouthernmost latitude, WGS84 decimal degrees. Compute from the data with sentinel auditing.\n\n\n24\nnorth\nno\n\nfloat -90..90\nblank|nap|unk\nNorthernmost latitude, WGS84 decimal degrees. Compute from the data with sentinel auditing.\n\n\n25\nspatial_reference\nno\n\nfree text\nblank|nap|unk\nCRS or datum of the source coordinates.\n\n\n26\ncontent_domains\nconditional\ntriaged\nvocab vocab--content-domains\nblank|nap|unk\nPipe-delimited subject domains present in the release, including domains the project does not currently harmonize, so deferred content can be found again. Tag the most specific applicable terms; tag a parent alone only when no child fits. Overlapping tags are expected.\n\n\n27\nlicense\nconditional\npublished\nfree text\nblank|nap|unk\nReuse license (SPDX identifier where one applies) or concise reuse terms. Blank = rights not yet requested; unk = requested but undeterminable.\n\n\n28\nintellectual_rights\nconditional\npublished\nfree text\nblank|nap|unk\nFull rights and access statement, including unresolved restrictions.\n\n\n29\nmethods_summary\nconditional\nextracted\nfree text\nblank|nap|unk\nHow the source data were produced, with citations where the source gives them.\n\n\n30\nprocessing_summary\nconditional\nacquired\nfree text\nblank|nap|unk\nWhat the lab did to the delivery before or while registering it, including extraction. Registration performs no harmonization.\n\n\n31\nupstream_release_ids\nno\n\nfree text\nblank|nap|unk\nPipe-delimited release_id values this release supersedes, derives from, or builds on.\n\n\n32\nfile_manifest_path\nconditional\nacquired\nfree text\nblank|nap|unk\nPath to the release’s SHA-256 manifest, relative to the project root, POSIX separators. Must equal data/{ds_iid}/{release_slug}/{release_slug}.sha256.\n\n\n33\nmanifest_sha256\nconditional\nacquired\npattern\nblank|nap|unk\nSHA-256 of the manifest file itself, making the registry self-verifying.\n\n\n34\nfile_count\nconditional\nacquired\ninteger 0..\nblank|nap|unk\nNumber of files covered by the manifest. Covers raw/ only, so a single-database delivery legitimately reads 1.\n\n\n35\ntotal_bytes\nconditional\nacquired\ninteger 0..\nblank|nap|unk\nSum of the sizes of the files covered by the manifest.\n\n\n36\nrelease_status\nyes\n\nvocab vocab--release-status\nnone\nHow far curation has progressed for this release. Governs which conditional columns are required (see required_from_status). Set to registered when the row is created; advance as each stage completes.\n\n\n37\nnotes\nno\n\nfree text\nblank|nap|unk\nAnything a future curator needs to know.",
+    "text": "5.2 Field reference\nThe table below is generated from registry--dictionary.csv. Required from names the release_status at which a conditional column must be filled (see Release status).\n\n\n\n\n\n\n\n\n\n\n\n\n\n#\nField\nRequired\nRequired from\nDomain\nNulls\nMeaning\n\n\n\n\n1\ndataset_id\nyes\n\npattern\nnone\nOpaque UUIDv4 identifying the dataset concept. Minted once per dataset and copied onto every release row.\n\n\n2\nds_iid\nyes\n\npattern\nnone\nHuman-readable dataset identifier. Immutable, globally unique, never reused.\n\n\n3\nrelease_id\nconditional\nacquired\npattern\nblank|nap\nOpaque UUIDv7 identifying one acquired release. The ingest date is embedded at 00:00 UTC, so releases sort chronologically. Blank is legal only for a reserved dataset concept with release_status = registered and no release yet acquired.\n\n\n4\nrelease_slug\nconditional\nacquired\npattern\nblank|nap\nReadable release identifier: {ds_iid}–ing{YYYYMMDD}–r{NNN}. Blank is legal only for a reserved dataset concept with release_status = registered and no release yet acquired.\n\n\n5\ntitle\nyes\n\nfree text\nnone\nTitle of the dataset or release as the source names it.\n\n\n6\nabstract\nyes\n\nfree text\nnone\nWhat the dataset contains and why it exists.\n\n\n7\npurpose\nno\n\nfree text\nblank|nap|unk\nWhy the lab holds or uses this release.\n\n\n8\nsource_org\nyes\n\nfree text\nnap|unk\nOrganization or affiliation that produced or supplied the data.\n\n\n9\nsource_citation\nyes\n\nfree text\nnap|unk\nThe producer’s preferred citation, in the source’s own wording. Do not construct a citation where the source gives none; use unk.\n\n\n10\nlanding_page_url\nno\n\nfree text\nblank|nap|unk\nPublic landing page, if one exists.\n\n\n11\ndoi\nno\n\nfree text\nblank|nap|unk\nDOI of this or a closely related public record. Use nap where snapshots are not independently published.\n\n\n12\neml_package_id\nno\n\nfree text\nblank|nap|unk\nIdentifier if published as an EML package.\n\n\n13\nrepo_scope\nno\n\nfree text\nblank|nap|unk\nRepository or platform holding a related record.\n\n\n14\nrepo_identifier\nno\n\nfree text\nblank|nap|unk\nIdentifier within repo_scope.\n\n\n15\nrepo_revision\nno\n\nfree text\nblank|nap|unk\nRevision or version within repo_scope.\n\n\n16\ncoverage_start\nconditional\ninventoried\npattern\nblank|nap|unk\nEarliest observation date, YYYY-MM-DD; an unknown month or day is XX (1951-XX-XX, 2012-07-XX). Never truncated, never 00. Compute from the data with sentinel auditing, never a naive min/max.\n\n\n17\ncoverage_end\nconditional\ninventoried\npattern\nblank|nap|unk\nLatest observation date, YYYY-MM-DD; an unknown month or day is XX (2025-XX-XX, 2012-07-XX). Never truncated, never 00. Compute from the data with sentinel auditing, never a naive min/max.\n\n\n18\npublished_date\nno\n\npattern\nblank|nap|unk\nDate the source published or supplied the release, YYYY-MM-DD; an unknown month or day is XX (1995-01-XX). Never truncated, never 00.\n\n\n19\ningest_date\nconditional\nacquired\npattern\nblank|nap|unk\nDate the lab received the release. Matches the date in release_slug and the timestamp embedded in release_id.\n\n\n20\ngeo_description\nconditional\ninventoried\nfree text\nblank|nap|unk\nProse description of spatial coverage.\n\n\n21\nwest\nno\n\nfloat -180..180\nblank|nap|unk\nWesternmost longitude, WGS84 decimal degrees. Compute from the data with sentinel auditing.\n\n\n22\neast\nno\n\nfloat -180..180\nblank|nap|unk\nEasternmost longitude, WGS84 decimal degrees. Compute from the data with sentinel auditing.\n\n\n23\nsouth\nno\n\nfloat -90..90\nblank|nap|unk\nSouthernmost latitude, WGS84 decimal degrees. Compute from the data with sentinel auditing.\n\n\n24\nnorth\nno\n\nfloat -90..90\nblank|nap|unk\nNorthernmost latitude, WGS84 decimal degrees. Compute from the data with sentinel auditing.\n\n\n25\nspatial_reference\nno\n\nfree text\nblank|nap|unk\nCRS or datum of the source coordinates.\n\n\n26\ncontent_domains\nconditional\ntriaged\nvocab vocab--content-domains\nblank|nap|unk\nPipe-delimited subject domains present in the release, including domains the project does not currently harmonize, so deferred content can be found again. Tag the most specific applicable terms; tag a parent alone only when no child fits. Overlapping tags are expected.\n\n\n27\nlicense\nconditional\npublished\nfree text\nblank|nap|unk\nReuse license (SPDX identifier where one applies) or concise reuse terms. Blank = rights not yet requested; unk = requested but undeterminable.\n\n\n28\nintellectual_rights\nconditional\npublished\nfree text\nblank|nap|unk\nFull rights and access statement, including unresolved restrictions.\n\n\n29\nmethods_summary\nconditional\nextracted\nfree text\nblank|nap|unk\nHow the source data were produced, with citations where the source gives them.\n\n\n30\nprocessing_summary\nconditional\nacquired\nfree text\nblank|nap|unk\nWhat the lab did to the delivery before or while registering it, including extraction. Registration performs no harmonization.\n\n\n31\nupstream_release_ids\nno\n\nfree text\nblank|nap|unk\nPipe-delimited release_id values this release supersedes, derives from, or builds on.\n\n\n32\nfile_manifest_path\nconditional\nacquired\nfree text\nblank|nap|unk\nPath to the release’s SHA-256 manifest, relative to the project root, POSIX separators. Must equal data/{ds_iid}/{release_slug}/{release_slug}.sha256.\n\n\n33\nmanifest_sha256\nconditional\nacquired\npattern\nblank|nap|unk\nSHA-256 of the manifest file itself, making the registry self-verifying.\n\n\n34\nfile_count\nconditional\nacquired\ninteger 0..\nblank|nap|unk\nNumber of files covered by the manifest. Covers raw/ only, so a single-database delivery legitimately reads 1.\n\n\n35\ntotal_bytes\nconditional\nacquired\ninteger 0..\nblank|nap|unk\nSum of the sizes of the files covered by the manifest.\n\n\n36\nrelease_status\nyes\n\nvocab vocab--release-status\nnone\nHow far curation has progressed for this release. Governs which conditional columns are required (see required_from_status). Set to registered when the row is created; advance as each stage completes.\n\n\n37\nnotes\nno\n\nfree text\nblank|nap|unk\nAnything a future curator needs to know.",
     "crumbs": [
       "<span class='chapter-number'>5</span>  <span class='chapter-title'>Packages: datasets and releases</span>"
     ]
@@ -754,7 +754,17 @@
     "href": "07-dictionary.html#null-semantics",
     "title": "8  The registry dictionary",
     "section": "8.7 Null semantics",
-    "text": "8.7 Null semantics\nThe registry distinguishes several states.\n\nblank\nNot yet assessed, not yet entered, or temporarily unresolved during drafting.\nBlank should generally disappear from fields that are required before registration is complete.\n\n\nnap\nNot applicable.\nExample: a DOI field for a locally created dataset that has never had a DOI.\n\n\nunk\nApplicable, but unknown after review.\nExample: publication date known to exist but not recoverable from available documentation.\n\n\nnone\nUsed in the dictionary’s null_tokens column to mean that a field is not permitted to be null. Otherwise null_tokens lists the legal states, pipe-delimited: blank, nap, unk.\nDo not use ad hoc null strings such as:\nNA\nN/A\nNULL\nNone\n-9999",
+    "text": "8.7 Null semantics\nThe registry distinguishes several states.\n\nblank\nNot yet assessed, not yet entered, or temporarily unresolved during drafting.\nBlank should generally disappear from fields that are required before registration is complete.\n\n\nnap\nNot applicable.\nExample: a DOI field for a locally created dataset that has never had a DOI.\n\n\nunk\nApplicable, but unknown after review.\nExample: publication date known to exist but not recoverable from available documentation.\n\n\nnone\nUsed in the dictionary’s null_tokens column to mean that a field is not permitted to be null. Otherwise null_tokens lists the legal states, pipe-delimited: blank, nap, unk.\nDo not use ad hoc null strings such as:\nNA\nN/A\nNULL\nNone\n-9999\nA code that a reader would take for a null gets another code: natron is NTR, not NA, because pandas and R read NA as missing.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>The registry dictionary</span>"
+    ]
+  },
+  {
+    "objectID": "07-dictionary.html#booleans",
+    "href": "07-dictionary.html#booleans",
+    "title": "8  The registry dictionary",
+    "section": "8.8 Booleans",
+    "text": "8.8 Booleans\nA boolean column holds 1 (yes) or 0 (no); blank means not recorded. Never true|false, Y|N or T|F.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>The registry dictionary</span>"
     ]
@@ -763,8 +773,8 @@
     "objectID": "07-dictionary.html#changing-the-dictionary",
     "href": "07-dictionary.html#changing-the-dictionary",
     "title": "8  The registry dictionary",
-    "section": "8.8 Changing the dictionary",
-    "text": "8.8 Changing the dictionary\nChanging the dictionary changes the registry standard.\nTherefore:\n\npropose the change;\nexplain why it is needed;\nupdate the dictionary;\nupdate the physical CSV header/template;\nupdate relevant vocabularies;\nupdate validation;\nmigrate existing rows if necessary;\ndocument the schema change;\nreview before merge.\n\nA dictionary change should never be treated as a casual spreadsheet edit.",
+    "section": "8.9 Changing the dictionary",
+    "text": "8.9 Changing the dictionary\nChanging the dictionary changes the registry standard. Edit its CSV, and every registry CSV, with a CSV library (Python csv, R readr), never with text substitution: a comma in an unquoted field silently splits it.\nTherefore:\n\npropose the change;\nexplain why it is needed;\nupdate the dictionary;\nupdate the physical CSV header/template;\nupdate relevant vocabularies;\nupdate validation;\nmigrate existing rows if necessary;\ndocument the schema change;\nreview before merge.\n\nA dictionary change should never be treated as a casual spreadsheet edit.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>The registry dictionary</span>"
     ]
@@ -773,8 +783,8 @@
     "objectID": "07-dictionary.html#registry--vocab-schema.csv",
     "href": "07-dictionary.html#registry--vocab-schema.csv",
     "title": "8  The registry dictionary",
-    "section": "8.9 registry--vocab-schema.csv",
-    "text": "8.9 registry--vocab-schema.csv\nThe vocabulary schema is a standardized registry artifact, so its 16 column definitions are rows of the main dictionary under table_iid = vocab-schema.",
+    "section": "8.10 registry--vocab-schema.csv",
+    "text": "8.10 registry--vocab-schema.csv\nThe vocabulary schema is a standardized registry artifact, so its 16 column definitions are rows of the main dictionary under table_iid = vocab-schema.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>The registry dictionary</span>"
     ]
@@ -783,8 +793,8 @@
     "objectID": "07-dictionary.html#project-dictionaries",
     "href": "07-dictionary.html#project-dictionaries",
     "title": "8  The registry dictionary",
-    "section": "8.10 Project dictionaries",
-    "text": "8.10 Project dictionaries\nA project may add a second dictionary for its own artifacts, with exactly the same columns. Its table_iid values come from the project’s table vocabulary, not vocab--registry-table-iid, and it may not redefine the registry tables. See Repository architecture for the configuration.",
+    "section": "8.11 Project dictionaries",
+    "text": "8.11 Project dictionaries\nA project may add a second dictionary for its own artifacts, with exactly the same columns. Its table_iid values come from the project’s table vocabulary, not vocab--registry-table-iid, and it may not redefine the registry tables. See Repository architecture for the configuration.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>The registry dictionary</span>"
     ]
@@ -990,11 +1000,21 @@
     ]
   },
   {
+    "objectID": "09-identifiers-releases-manifests.html#partial-dates",
+    "href": "09-identifiers-releases-manifests.html#partial-dates",
+    "title": "10  Identifiers, releases, paths, and manifests",
+    "section": "10.7 Partial dates",
+    "text": "10.7 Partial dates\nA date is always written in full. A month or day that is not known is XX, the ISO 8601-2 (EDTF) mark for an unspecified digit: 2009-07-XX (day unknown), 2009-XX-XX (only the year is known). A known day under an unknown month (2009-XX-15) is not allowed.\n\nNever truncate (2009, 2009-07). A truncated date cannot be told apart from one cut short by a faulty parse; with the full form, any date that is not 10 characters long is an error.\nNever 00 (2009-00-00). It is not a date, and some software silently rolls it back (spreadsheets and JavaScript read it as 2008-11-30). XX fails loudly instead.\nThe dictionary pattern is ^\\d{4}-(?:(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01]|XX)|XX-XX)$. Coverage years are dates like any other: a dataset covering 1951 to 2025 is 1951-XX-XX to 2025-XX-XX.",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
+    ]
+  },
+  {
     "objectID": "09-identifiers-releases-manifests.html#project-relative-paths",
     "href": "09-identifiers-releases-manifests.html#project-relative-paths",
     "title": "10  Identifiers, releases, paths, and manifests",
-    "section": "10.7 Project-relative paths",
-    "text": "10.7 Project-relative paths\nPaths recorded in registry metadata should be:\n\nrelative to the project root;\nPOSIX-style with /;\nindependent of a particular user’s workstation.\n\nGood:\ndata/blm-aim/blm-aim--ing20260914--r003/blm-aim--ing20260914--r003.sha256\nBad:\n/Users/nic/Desktop/project/data/...\nC:\\Users\\someone\\project\\data\\...\nAbsolute local paths make a registry non-portable.",
+    "section": "10.8 Project-relative paths",
+    "text": "10.8 Project-relative paths\nPaths recorded in registry metadata should be:\n\nrelative to the project root;\nPOSIX-style with /;\nindependent of a particular user’s workstation.\n\nGood:\ndata/blm-aim/blm-aim--ing20260914--r003/blm-aim--ing20260914--r003.sha256\nBad:\n/Users/nic/Desktop/project/data/...\nC:\\Users\\someone\\project\\data\\...\nAbsolute local paths make a registry non-portable.",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
     ]
@@ -1003,8 +1023,8 @@
     "objectID": "09-identifiers-releases-manifests.html#raw-release-layout",
     "href": "09-identifiers-releases-manifests.html#raw-release-layout",
     "title": "10  Identifiers, releases, paths, and manifests",
-    "section": "10.8 Raw release layout",
-    "text": "10.8 Raw release layout\nRecommended layout:\ndata/\n└── blm-aim/\n    └── blm-aim--ing20260914--r003/\n        ├── raw/\n        ├── extracted/\n        ├── reference/\n        └── blm-aim--ing20260914--r003.sha256",
+    "section": "10.9 Raw release layout",
+    "text": "10.9 Raw release layout\nRecommended layout:\ndata/\n└── blm-aim/\n    └── blm-aim--ing20260914--r003/\n        ├── raw/\n        ├── extracted/\n        ├── reference/\n        └── blm-aim--ing20260914--r003.sha256",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
     ]
@@ -1013,8 +1033,8 @@
     "objectID": "09-identifiers-releases-manifests.html#sha-256-manifest",
     "href": "09-identifiers-releases-manifests.html#sha-256-manifest",
     "title": "10  Identifiers, releases, paths, and manifests",
-    "section": "10.9 SHA-256 manifest",
-    "text": "10.9 SHA-256 manifest\nThe manifest contains one deterministic line per included file:\n&lt;sha256&gt;  &lt;relative/path/inside/raw&gt;\nThe entries are sorted by path.\nA cryptographic hash changes when file content changes, making the manifest a strong way to detect whether a supposedly identical release has been altered.",
+    "section": "10.10 SHA-256 manifest",
+    "text": "10.10 SHA-256 manifest\nThe manifest contains one deterministic line per included file:\n&lt;sha256&gt;  &lt;relative/path/inside/raw&gt;\nThe entries are sorted by path.\nA cryptographic hash changes when file content changes, making the manifest a strong way to detect whether a supposedly identical release has been altered.",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
     ]
@@ -1023,8 +1043,8 @@
     "objectID": "09-identifiers-releases-manifests.html#what-the-integrity-fields-mean",
     "href": "09-identifiers-releases-manifests.html#what-the-integrity-fields-mean",
     "title": "10  Identifiers, releases, paths, and manifests",
-    "section": "10.10 What the integrity fields mean",
-    "text": "10.10 What the integrity fields mean\n\nfile_manifest_path\nWhere the manifest is located, relative to the project root.\n\n\nmanifest_sha256\nSHA-256 digest of the manifest itself.\nIf two parties have the same manifest digest, the manifest contents are byte-for-byte identical.\n\n\nfile_count\nNumber of files represented.\n\n\ntotal_bytes\nCombined byte size of the represented files.",
+    "section": "10.11 What the integrity fields mean",
+    "text": "10.11 What the integrity fields mean\n\nfile_manifest_path\nWhere the manifest is located, relative to the project root.\n\n\nmanifest_sha256\nSHA-256 digest of the manifest itself.\nIf two parties have the same manifest digest, the manifest contents are byte-for-byte identical.\n\n\nfile_count\nNumber of files represented.\n\n\ntotal_bytes\nCombined byte size of the represented files.",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
     ]
@@ -1033,8 +1053,8 @@
     "objectID": "09-identifiers-releases-manifests.html#what-a-manifest-does-not-prove",
     "href": "09-identifiers-releases-manifests.html#what-a-manifest-does-not-prove",
     "title": "10  Identifiers, releases, paths, and manifests",
-    "section": "10.11 What a manifest does not prove",
-    "text": "10.11 What a manifest does not prove\nA manifest proves byte identity, not scientific correctness.\nIt does not establish that:\n\nthe source was authoritative;\nthe files are complete;\nthe observations are accurate;\nthe license is correct;\nthe extraction was scientifically appropriate.\n\nThose questions require provenance and review.",
+    "section": "10.12 What a manifest does not prove",
+    "text": "10.12 What a manifest does not prove\nA manifest proves byte identity, not scientific correctness.\nIt does not establish that:\n\nthe source was authoritative;\nthe files are complete;\nthe observations are accurate;\nthe license is correct;\nthe extraction was scientifically appropriate.\n\nThose questions require provenance and review.",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
     ]
@@ -1043,8 +1063,8 @@
     "objectID": "09-identifiers-releases-manifests.html#verify-before-transforming",
     "href": "09-identifiers-releases-manifests.html#verify-before-transforming",
     "title": "10  Identifiers, releases, paths, and manifests",
-    "section": "10.12 Verify before transforming",
-    "text": "10.12 Verify before transforming\nWhen possible:\n\nacquire the release;\nfreeze it under raw/;\ncreate the manifest;\nregister integrity metadata;\nonly then begin extraction or transformation.\n\nThis sequence preserves a defensible baseline.",
+    "section": "10.13 Verify before transforming",
+    "text": "10.13 Verify before transforming\nWhen possible:\n\nacquire the release;\nfreeze it under raw/;\ncreate the manifest;\nregister integrity metadata;\nonly then begin extraction or transformation.\n\nThis sequence preserves a defensible baseline.",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Identifiers, releases, paths, and manifests</span>"
     ]
@@ -1374,7 +1394,7 @@
     "href": "13-governance-versioning.html#versioning-the-registry-standard",
     "title": "14  Governance and versioning",
     "section": "14.4 Versioning the registry standard",
-    "text": "14.4 Versioning the registry standard\nThe lab should tag releases of the template repository.\nA practical pattern could be:\nv0.x   active design / workshop phase\nv1.0   first stable registry standard\nv1.x   backward-compatible additions/clarifications\nv2.0   intentionally breaking schema changes\nTagged states are valuable because project registries say which template version they implement, in data-registry.toml:\n[registry]\nstandard = \"jelinski-lab-registry\"\nstandard_version = \"0.2.0\"\nA project that implements a version copies its registry/ dictionary, vocab--* vocabularies and core scripts unmodified; anything project-specific lives in project-prefixed files. Changes between versions are listed in CHANGELOG.md.",
+    "text": "14.4 Versioning the registry standard\nThe lab should tag releases of the template repository.\nA practical pattern could be:\nv0.x   active design / workshop phase\nv1.0   first stable registry standard\nv1.x   backward-compatible additions/clarifications\nv2.0   intentionally breaking schema changes\nTagged states are valuable because project registries say which template version they implement, in data-registry.toml:\n[registry]\nstandard = \"jelinski-lab-registry\"\nstandard_version = \"0.3.0\"\nA project that implements a version copies its registry/ dictionary, vocab--* vocabularies and core scripts unmodified; anything project-specific lives in project-prefixed files. Changes between versions are listed in CHANGELOG.md.",
     "crumbs": [
       "<span class='chapter-number'>14</span>  <span class='chapter-title'>Governance and versioning</span>"
     ]
@@ -1604,7 +1624,17 @@
     "href": "16-template-readiness.html",
     "title": "17  Release notes and remaining work",
     "section": "",
-    "text": "17.1 v0.2.1 (2026-11-14)\nUCUM units can be a vocabulary: the term_code pattern allows %, brackets, braces and /, and concept_iid codes are derived by concept_code() (% → pct, [degF] → degf). See ch. 8.",
+    "text": "17.1 v0.3.0 (2026-11-29)\nPartial dates in full with XX (2009-XX-XX), from AKSDB decision D86; booleans 0|1; codes that read as nulls; edit CSVs with a CSV library. Breaking for registries holding truncated dates: see CHANGELOG.md.",
+    "crumbs": [
+      "<span class='chapter-number'>17</span>  <span class='chapter-title'>Release notes and remaining work</span>"
+    ]
+  },
+  {
+    "objectID": "16-template-readiness.html#v0.2.1-2026-11-14",
+    "href": "16-template-readiness.html#v0.2.1-2026-11-14",
+    "title": "17  Release notes and remaining work",
+    "section": "17.2 v0.2.1 (2026-11-14)",
+    "text": "17.2 v0.2.1 (2026-11-14)\nUCUM units can be a vocabulary: the term_code pattern allows %, brackets, braces and /, and concept_iid codes are derived by concept_code() (% → pct, [degF] → degf). See ch. 8.",
     "crumbs": [
       "<span class='chapter-number'>17</span>  <span class='chapter-title'>Release notes and remaining work</span>"
     ]
@@ -1613,8 +1643,8 @@
     "objectID": "16-template-readiness.html#v0.2.0-2026-11-14",
     "href": "16-template-readiness.html#v0.2.0-2026-11-14",
     "title": "17  Release notes and remaining work",
-    "section": "17.2 v0.2.0 (2026-11-14)",
-    "text": "17.2 v0.2.0 (2026-11-14)\nv0.2.0 reconciles the September 2026 template with the working registry of the Alaska Soil Data Bank (AKSDB), the first project to register real datasets with it (14 releases, one carried through annotation), and adopts AKSDB’s tested scripts as the template’s core tools. The v0.1.0 readiness checklist is resolved as follows.\n\n\n\n\n\n\n\nv0.1.0 open item\nResolution in v0.2.0\n\n\n\n\nMerge the vocab-schema rows into the dictionary; table_iid vocab → vocab-schema\nDone; vocab--registry-table-iid lists vocab-schema\n\n\nNormalize null_values → null_tokens\nDone; null_tokens now has a pattern (none or pipe-delimited blank/nap/unk)\n\n\nRename ds_id_uuidv4, release_id_uuidv7, party_uuidv4, party_slug, eml_packageId\nDone: dataset_id, release_id, party_id, party_iid, eml_package_id\n\n\nRemove role_default from parties\nDone\n\n\nParty-role redesign\nDone, with readable references (ds_iid, release_slug, party_iid) rather than opaque IDs; rationale in ch. 6\n\n\nDecide on role-basis\nInline enum documented\\|inferred\\|confirmed; role_source required when documented\n\n\nCRediT vocabularies and conditional validation\nDone; CRediT is the only role schema in v0.2.0\n\n\nRemove vocab-- filename prefixes?\nKept, as an owner prefix: vocab--* lab-standard, &lt;prefix&gt;--vocab--* project-owned\n\n\nRemove numbered-directory assumptions from scripts\nDone differently: the layout is configuration (data-registry.toml [layout]), so any tree works\n\n\nManifest paths project-relative; manifest verification\nDone (manifest.py --check)\n\n\nValidate all vocab files against the vocab schema\nDone\n\n\nCompare documentation field tables against the dictionary\nDone permanently: the tables are generated (build_field_tables.py)\n\n\n\nNew in v0.2.0 beyond the checklist:\n\nrequired_from_status, a 13th dictionary column, makes stage-gated requirements machine-readable;\nan ordered release-status sequence: registered → acquired → extracted → inventoried → triaged →   annotated → mapped → harmonized → published, plus superseded and on-hold;\nsubject-based, two-level content domains (soil, permafrost, water, vegetation and their children), replacing the v0.1.0 mix of subject, method and format terms;\nthe term_code rule: kebab-case for lab and local vocabularies, canonical codes for adopted external standards; concept_iid is always {vocab_iid}--{code};\noptional project dictionaries, configured in data-registry.toml;\nmint_ids.py refuses duplicates and orders same-day releases by revision;\nvalidate_registry.py adds stage gating, row-width, pandas-NA, release-ID timestamp, manifest hash/count and vocabulary-schema checks, and can be imported by project validators.",
+    "section": "17.3 v0.2.0 (2026-11-14)",
+    "text": "17.3 v0.2.0 (2026-11-14)\nv0.2.0 reconciles the September 2026 template with the working registry of the Alaska Soil Data Bank (AKSDB), the first project to register real datasets with it (14 releases, one carried through annotation), and adopts AKSDB’s tested scripts as the template’s core tools. The v0.1.0 readiness checklist is resolved as follows.\n\n\n\n\n\n\n\nv0.1.0 open item\nResolution in v0.2.0\n\n\n\n\nMerge the vocab-schema rows into the dictionary; table_iid vocab → vocab-schema\nDone; vocab--registry-table-iid lists vocab-schema\n\n\nNormalize null_values → null_tokens\nDone; null_tokens now has a pattern (none or pipe-delimited blank/nap/unk)\n\n\nRename ds_id_uuidv4, release_id_uuidv7, party_uuidv4, party_slug, eml_packageId\nDone: dataset_id, release_id, party_id, party_iid, eml_package_id\n\n\nRemove role_default from parties\nDone\n\n\nParty-role redesign\nDone, with readable references (ds_iid, release_slug, party_iid) rather than opaque IDs; rationale in ch. 6\n\n\nDecide on role-basis\nInline enum documented\\|inferred\\|confirmed; role_source required when documented\n\n\nCRediT vocabularies and conditional validation\nDone; CRediT is the only role schema in v0.2.0\n\n\nRemove vocab-- filename prefixes?\nKept, as an owner prefix: vocab--* lab-standard, &lt;prefix&gt;--vocab--* project-owned\n\n\nRemove numbered-directory assumptions from scripts\nDone differently: the layout is configuration (data-registry.toml [layout]), so any tree works\n\n\nManifest paths project-relative; manifest verification\nDone (manifest.py --check)\n\n\nValidate all vocab files against the vocab schema\nDone\n\n\nCompare documentation field tables against the dictionary\nDone permanently: the tables are generated (build_field_tables.py)\n\n\n\nNew in v0.2.0 beyond the checklist:\n\nrequired_from_status, a 13th dictionary column, makes stage-gated requirements machine-readable;\nan ordered release-status sequence: registered → acquired → extracted → inventoried → triaged →   annotated → mapped → harmonized → published, plus superseded and on-hold;\nsubject-based, two-level content domains (soil, permafrost, water, vegetation and their children), replacing the v0.1.0 mix of subject, method and format terms;\nthe term_code rule: kebab-case for lab and local vocabularies, canonical codes for adopted external standards; concept_iid is always {vocab_iid}--{code};\noptional project dictionaries, configured in data-registry.toml;\nmint_ids.py refuses duplicates and orders same-day releases by revision;\nvalidate_registry.py adds stage gating, row-width, pandas-NA, release-ID timestamp, manifest hash/count and vocabulary-schema checks, and can be imported by project validators.",
     "crumbs": [
       "<span class='chapter-number'>17</span>  <span class='chapter-title'>Release notes and remaining work</span>"
     ]
@@ -1623,8 +1653,8 @@
     "objectID": "16-template-readiness.html#remaining-before-v1.0",
     "href": "16-template-readiness.html#remaining-before-v1.0",
     "title": "17  Release notes and remaining work",
-    "section": "17.3 Remaining before v1.0",
-    "text": "17.3 Remaining before v1.0\n\nRegister at least one dataset end to end from this template by someone other than its author, using only the handbook (the “ready for lab use” test below).\nDecide whether DataCite and EML role schemas are needed; if so, add their vocabularies.\nDecide the policy for how null, censored and below-detection values appear in harmonized product data (a project concern, but one every soil project meets).\nRe-render the PDF edition of the handbook (the HTML edition is current).\nLink the glossary repository from the handbook once it is published.",
+    "section": "17.4 Remaining before v1.0",
+    "text": "17.4 Remaining before v1.0\n\nRegister at least one dataset end to end from this template by someone other than its author, using only the handbook (the “ready for lab use” test below).\nDecide whether DataCite and EML role schemas are needed; if so, add their vocabularies.\nDecide the policy for how null, censored and below-detection values appear in harmonized product data (a project concern, but one every soil project meets).\nRe-render the PDF edition of the handbook (the HTML edition is current).\nLink the glossary repository from the handbook once it is published.",
     "crumbs": [
       "<span class='chapter-number'>17</span>  <span class='chapter-title'>Release notes and remaining work</span>"
     ]
@@ -1633,8 +1663,8 @@
     "objectID": "16-template-readiness.html#definition-of-ready-for-lab-use",
     "href": "16-template-readiness.html#definition-of-ready-for-lab-use",
     "title": "17  Release notes and remaining work",
-    "section": "17.4 Definition of “ready for lab use”",
-    "text": "17.4 Definition of “ready for lab use”\nThe template is ready for broader lab adoption when:\n\nthe five registry artifacts exist with final headers; ✅\nthe dictionary defines every one of those headers; ✅\nall core vocabularies conform to registry--vocab-schema.csv; ✅\nCRediT roles are wired into party-role validation; ✅\nthe generic validator passes on a clean template; ✅\nat least one real dataset has been registered end to end; ✅ (AKSDB: 14 releases registered, mtj-permafrost-database r002 carried through annotation)\nanother lab member can complete a registration using the documentation without relying on undocumented oral instructions. ☐",
+    "section": "17.5 Definition of “ready for lab use”",
+    "text": "17.5 Definition of “ready for lab use”\nThe template is ready for broader lab adoption when:\n\nthe five registry artifacts exist with final headers; ✅\nthe dictionary defines every one of those headers; ✅\nall core vocabularies conform to registry--vocab-schema.csv; ✅\nCRediT roles are wired into party-role validation; ✅\nthe generic validator passes on a clean template; ✅\nat least one real dataset has been registered end to end; ✅ (AKSDB: 14 releases registered, mtj-permafrost-database r002 carried through annotation)\nanother lab member can complete a registration using the documentation without relying on undocumented oral instructions. ☐",
     "crumbs": [
       "<span class='chapter-number'>17</span>  <span class='chapter-title'>Release notes and remaining work</span>"
     ]

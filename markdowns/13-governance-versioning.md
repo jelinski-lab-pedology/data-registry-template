@@ -57,7 +57,7 @@ Tagged states are valuable because project registries say which template version
 ```toml
 [registry]
 standard = "jelinski-lab-registry"
-standard_version = "0.2.0"
+standard_version = "0.3.0"
 ```
 
 A project that implements a version copies its `registry/` dictionary, `vocab--*` vocabularies and core scripts **unmodified**; anything project-specific lives in project-prefixed files. Changes between versions are listed in `CHANGELOG.md`.

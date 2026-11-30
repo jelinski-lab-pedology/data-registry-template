@@ -17,9 +17,9 @@
 | 13 | `repo_scope` | no |  | free text | blank\|nap\|unk | Repository or platform holding a related record. |
 | 14 | `repo_identifier` | no |  | free text | blank\|nap\|unk | Identifier within repo_scope. |
 | 15 | `repo_revision` | no |  | free text | blank\|nap\|unk | Revision or version within repo_scope. |
-| 16 | `coverage_start` | conditional | `inventoried` | pattern | blank\|nap\|unk | Earliest observation date. Partial ISO dates (YYYY, YYYY-MM) are legal and are not padded. *Compute from the data with sentinel auditing, never a naive min/max.* |
-| 17 | `coverage_end` | conditional | `inventoried` | pattern | blank\|nap\|unk | Latest observation date. Partial ISO dates (YYYY, YYYY-MM) are legal and are not padded. *Compute from the data with sentinel auditing, never a naive min/max.* |
-| 18 | `published_date` | no |  | pattern | blank\|nap\|unk | Date the source published or supplied the release. Partial ISO dates are legal. |
+| 16 | `coverage_start` | conditional | `inventoried` | pattern | blank\|nap\|unk | Earliest observation date, YYYY-MM-DD; an unknown month or day is XX (1951-XX-XX, 2012-07-XX). Never truncated, never 00. *Compute from the data with sentinel auditing, never a naive min/max.* |
+| 17 | `coverage_end` | conditional | `inventoried` | pattern | blank\|nap\|unk | Latest observation date, YYYY-MM-DD; an unknown month or day is XX (2025-XX-XX, 2012-07-XX). Never truncated, never 00. *Compute from the data with sentinel auditing, never a naive min/max.* |
+| 18 | `published_date` | no |  | pattern | blank\|nap\|unk | Date the source published or supplied the release, YYYY-MM-DD; an unknown month or day is XX (1995-01-XX). Never truncated, never 00. |
 | 19 | `ingest_date` | conditional | `acquired` | pattern | blank\|nap\|unk | Date the lab received the release. Matches the date in release_slug and the timestamp embedded in release_id. |
 | 20 | `geo_description` | conditional | `inventoried` | free text | blank\|nap\|unk | Prose description of spatial coverage. |
 | 21 | `west` | no |  | float `-180..180` | blank\|nap\|unk | Westernmost longitude, WGS84 decimal degrees. *Compute from the data with sentinel auditing.* |

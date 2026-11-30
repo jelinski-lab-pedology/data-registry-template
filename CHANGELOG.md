@@ -3,6 +3,21 @@
 Versions of the Jelinski Lab data registry standard. Projects declare the version they implement in
 `data-registry.toml` (`[registry] standard_version`).
 
+## 0.3.0 (2026-11-29)
+
+Partial dates are written in full. **Breaking:** a truncated date that 0.2.x accepted (`2012`, `1995-01`)
+no longer validates.
+- `coverage_start`, `coverage_end`, `published_date`: pattern
+  `^\d{4}-(?:(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01]|XX)|XX-XX)$`. An unknown month or day is `XX`
+  (ISO 8601-2 / EDTF), never truncated and never `00`, so a date cut short by a faulty parse is detectable.
+  Handbook ch. 9 *Partial dates*; README.
+- Booleans are `0|1` (handbook ch. 7). Codes that read as nulls get another code (`NTR`, not `NA`).
+- Edit registry CSVs with a CSV library, never with text substitution (handbook ch. 7, README).
+- Handbook ch. 13 example names the current `standard_version`.
+
+**Migrating from 0.2.x:** rewrite `YYYY` as `YYYY-XX-XX` and `YYYY-MM` as `YYYY-MM-XX` in the three columns,
+then run `validate_registry.py`.
+
 ## 0.2.1 (2026-11-14)
 
 Vocabularies can adopt UCUM units. Not breaking: every 0.2.0 vocabulary stays valid.

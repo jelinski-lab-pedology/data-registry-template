@@ -82,6 +82,19 @@ Dates in names use the compact form `YYYYMMDD`, as release slugs already do (`--
 names sort chronologically. Never `14SEP2026` or `2026-09-14` in a name. Dates **inside** files use
 ISO 8601 `YYYY-MM-DD`.
 
+## Partial dates
+
+A date is always written in full. A month or day that is not known is `XX`, the ISO 8601-2 (EDTF) mark
+for an unspecified digit: `2009-07-XX` (day unknown), `2009-XX-XX` (only the year is known). A known day
+under an unknown month (`2009-XX-15`) is not allowed.
+
+- **Never truncate** (`2009`, `2009-07`). A truncated date cannot be told apart from one cut short by a
+  faulty parse; with the full form, any date that is not 10 characters long is an error.
+- **Never `00`** (`2009-00-00`). It is not a date, and some software silently rolls it back
+  (spreadsheets and JavaScript read it as 2008-11-30). `XX` fails loudly instead.
+- The dictionary pattern is `^\d{4}-(?:(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01]|XX)|XX-XX)$`.
+  Coverage years are dates like any other: a dataset covering 1951 to 2025 is `1951-XX-XX` to `2025-XX-XX`.
+
 ## Project-relative paths
 
 Paths recorded in registry metadata should be:

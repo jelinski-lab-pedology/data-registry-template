@@ -292,8 +292,17 @@ party_iid  = njelinski</code></pre>
 <h2 data-number="10.6" class="anchored" data-anchor-id="dates-in-file-and-directory-names"><span class="header-section-number">10.6</span> Dates in file and directory names</h2>
 <p>Dates in names use the compact form <code>YYYYMMDD</code>, as release slugs already do (<code>--ing20260914--</code>), so names sort chronologically. Never <code>14SEP2026</code> or <code>2026-09-14</code> in a name. Dates <strong>inside</strong> files use ISO 8601 <code>YYYY-MM-DD</code>.</p>
 </section>
-<section id="project-relative-paths" class="level2" data-number="10.7">
-<h2 data-number="10.7" class="anchored" data-anchor-id="project-relative-paths"><span class="header-section-number">10.7</span> Project-relative paths</h2>
+<section id="partial-dates" class="level2" data-number="10.7">
+<h2 data-number="10.7" class="anchored" data-anchor-id="partial-dates"><span class="header-section-number">10.7</span> Partial dates</h2>
+<p>A date is always written in full. A month or day that is not known is <code>XX</code>, the ISO 8601-2 (EDTF) mark for an unspecified digit: <code>2009-07-XX</code> (day unknown), <code>2009-XX-XX</code> (only the year is known). A known day under an unknown month (<code>2009-XX-15</code>) is not allowed.</p>
+<ul>
+<li><strong>Never truncate</strong> (<code>2009</code>, <code>2009-07</code>). A truncated date cannot be told apart from one cut short by a faulty parse; with the full form, any date that is not 10 characters long is an error.</li>
+<li><strong>Never <code>00</code></strong> (<code>2009-00-00</code>). It is not a date, and some software silently rolls it back (spreadsheets and JavaScript read it as 2008-11-30). <code>XX</code> fails loudly instead.</li>
+<li>The dictionary pattern is <code>^\d{4}-(?:(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01]|XX)|XX-XX)$</code>. Coverage years are dates like any other: a dataset covering 1951 to 2025 is <code>1951-XX-XX</code> to <code>2025-XX-XX</code>.</li>
+</ul>
+</section>
+<section id="project-relative-paths" class="level2" data-number="10.8">
+<h2 data-number="10.8" class="anchored" data-anchor-id="project-relative-paths"><span class="header-section-number">10.8</span> Project-relative paths</h2>
 <p>Paths recorded in registry metadata should be:</p>
 <ul>
 <li>relative to the project root;</li>
@@ -307,8 +316,8 @@ party_iid  = njelinski</code></pre>
 C:\Users\someone\project\data\...</code></pre>
 <p>Absolute local paths make a registry non-portable.</p>
 </section>
-<section id="raw-release-layout" class="level2" data-number="10.8">
-<h2 data-number="10.8" class="anchored" data-anchor-id="raw-release-layout"><span class="header-section-number">10.8</span> Raw release layout</h2>
+<section id="raw-release-layout" class="level2" data-number="10.9">
+<h2 data-number="10.9" class="anchored" data-anchor-id="raw-release-layout"><span class="header-section-number">10.9</span> Raw release layout</h2>
 <p>Recommended layout:</p>
 <pre class="text"><code>data/
 └── blm-aim/
@@ -318,15 +327,15 @@ C:\Users\someone\project\data\...</code></pre>
         ├── reference/
         └── blm-aim--ing20260914--r003.sha256</code></pre>
 </section>
-<section id="sha-256-manifest" class="level2" data-number="10.9">
-<h2 data-number="10.9" class="anchored" data-anchor-id="sha-256-manifest"><span class="header-section-number">10.9</span> SHA-256 manifest</h2>
+<section id="sha-256-manifest" class="level2" data-number="10.10">
+<h2 data-number="10.10" class="anchored" data-anchor-id="sha-256-manifest"><span class="header-section-number">10.10</span> SHA-256 manifest</h2>
 <p>The manifest contains one deterministic line per included file:</p>
 <pre class="text"><code>&lt;sha256&gt;  &lt;relative/path/inside/raw&gt;</code></pre>
 <p>The entries are sorted by path.</p>
 <p>A cryptographic hash changes when file content changes, making the manifest a strong way to detect whether a supposedly identical release has been altered.</p>
 </section>
-<section id="what-the-integrity-fields-mean" class="level2" data-number="10.10">
-<h2 data-number="10.10" class="anchored" data-anchor-id="what-the-integrity-fields-mean"><span class="header-section-number">10.10</span> What the integrity fields mean</h2>
+<section id="what-the-integrity-fields-mean" class="level2" data-number="10.11">
+<h2 data-number="10.11" class="anchored" data-anchor-id="what-the-integrity-fields-mean"><span class="header-section-number">10.11</span> What the integrity fields mean</h2>
 <section id="file_manifest_path" class="level3">
 <h3 class="anchored" data-anchor-id="file_manifest_path"><code>file_manifest_path</code></h3>
 <p>Where the manifest is located, relative to the project root.</p>
@@ -345,8 +354,8 @@ C:\Users\someone\project\data\...</code></pre>
 <p>Combined byte size of the represented files.</p>
 </section>
 </section>
-<section id="what-a-manifest-does-not-prove" class="level2" data-number="10.11">
-<h2 data-number="10.11" class="anchored" data-anchor-id="what-a-manifest-does-not-prove"><span class="header-section-number">10.11</span> What a manifest does not prove</h2>
+<section id="what-a-manifest-does-not-prove" class="level2" data-number="10.12">
+<h2 data-number="10.12" class="anchored" data-anchor-id="what-a-manifest-does-not-prove"><span class="header-section-number">10.12</span> What a manifest does not prove</h2>
 <p>A manifest proves byte identity, not scientific correctness.</p>
 <p>It does not establish that:</p>
 <ul>
@@ -358,8 +367,8 @@ C:\Users\someone\project\data\...</code></pre>
 </ul>
 <p>Those questions require provenance and review.</p>
 </section>
-<section id="verify-before-transforming" class="level2" data-number="10.12">
-<h2 data-number="10.12" class="anchored" data-anchor-id="verify-before-transforming"><span class="header-section-number">10.12</span> Verify before transforming</h2>
+<section id="verify-before-transforming" class="level2" data-number="10.13">
+<h2 data-number="10.13" class="anchored" data-anchor-id="verify-before-transforming"><span class="header-section-number">10.13</span> Verify before transforming</h2>
 <p>When possible:</p>
 <ol type="1">
 <li>acquire the release;</li>

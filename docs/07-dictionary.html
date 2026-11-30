@@ -489,11 +489,16 @@ N/A
 NULL
 None
 -9999</code></pre>
+<p>A <strong>code</strong> that a reader would take for a null gets another code: natron is <code>NTR</code>, not <code>NA</code>, because pandas and R read <code>NA</code> as missing.</p>
 </section>
 </section>
-<section id="changing-the-dictionary" class="level2" data-number="8.8">
-<h2 data-number="8.8" class="anchored" data-anchor-id="changing-the-dictionary"><span class="header-section-number">8.8</span> Changing the dictionary</h2>
-<p>Changing the dictionary changes the registry standard.</p>
+<section id="booleans" class="level2" data-number="8.8">
+<h2 data-number="8.8" class="anchored" data-anchor-id="booleans"><span class="header-section-number">8.8</span> Booleans</h2>
+<p>A <code>boolean</code> column holds <code>1</code> (yes) or <code>0</code> (no); blank means not recorded. Never <code>true|false</code>, <code>Y|N</code> or <code>T|F</code>.</p>
+</section>
+<section id="changing-the-dictionary" class="level2" data-number="8.9">
+<h2 data-number="8.9" class="anchored" data-anchor-id="changing-the-dictionary"><span class="header-section-number">8.9</span> Changing the dictionary</h2>
+<p>Changing the dictionary changes the registry standard. Edit its CSV, and every registry CSV, with a CSV library (Python <code>csv</code>, R <code>readr</code>), never with text substitution: a comma in an unquoted field silently splits it.</p>
 <p>Therefore:</p>
 <ol type="1">
 <li>propose the change;</li>
@@ -508,12 +513,12 @@ None
 </ol>
 <p>A dictionary change should never be treated as a casual spreadsheet edit.</p>
 </section>
-<section id="registry--vocab-schema.csv" class="level2" data-number="8.9">
-<h2 data-number="8.9" class="anchored" data-anchor-id="registry--vocab-schema.csv"><span class="header-section-number">8.9</span> <code>registry--vocab-schema.csv</code></h2>
+<section id="registry--vocab-schema.csv" class="level2" data-number="8.10">
+<h2 data-number="8.10" class="anchored" data-anchor-id="registry--vocab-schema.csv"><span class="header-section-number">8.10</span> <code>registry--vocab-schema.csv</code></h2>
 <p>The vocabulary schema is a standardized registry artifact, so its 16 column definitions are rows of the main dictionary under <code>table_iid = vocab-schema</code>.</p>
 </section>
-<section id="project-dictionaries" class="level2" data-number="8.10">
-<h2 data-number="8.10" class="anchored" data-anchor-id="project-dictionaries"><span class="header-section-number">8.10</span> Project dictionaries</h2>
+<section id="project-dictionaries" class="level2" data-number="8.11">
+<h2 data-number="8.11" class="anchored" data-anchor-id="project-dictionaries"><span class="header-section-number">8.11</span> Project dictionaries</h2>
 <p>A project may add a second dictionary for its own artifacts, with exactly the same columns. Its <code>table_iid</code> values come from the project’s table vocabulary, not <code>vocab--registry-table-iid</code>, and it may not redefine the registry tables. See <em>Repository architecture</em> for the configuration.</p>
 
 

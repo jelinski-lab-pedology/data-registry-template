@@ -11,7 +11,7 @@ curator = ""                    # party_iid of the lead curator in registry--par
 
 [registry]
 standard = "jelinski-lab-registry"
-standard_version = "0.2.1"
+standard_version = "0.3.0"
 # Optional: a project dictionary describing project-specific files (schema,
 # curation artifacts), using the same columns as registry--dictionary.csv.
 # project_dictionary = "project-prefix--dictionary.csv"     # in the registry dir

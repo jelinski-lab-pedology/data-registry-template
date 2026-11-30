@@ -420,7 +420,7 @@ ul.task-list li input[type="checkbox"] {
 <td><code>inventoried</code></td>
 <td>pattern</td>
 <td>blank|nap|unk</td>
-<td>Earliest observation date. Partial ISO dates (YYYY, YYYY-MM) are legal and are not padded. <em>Compute from the data with sentinel auditing, never a naive min/max.</em></td>
+<td>Earliest observation date, YYYY-MM-DD; an unknown month or day is XX (1951-XX-XX, 2012-07-XX). Never truncated, never 00. <em>Compute from the data with sentinel auditing, never a naive min/max.</em></td>
 </tr>
 <tr class="odd">
 <td>17</td>
@@ -429,7 +429,7 @@ ul.task-list li input[type="checkbox"] {
 <td><code>inventoried</code></td>
 <td>pattern</td>
 <td>blank|nap|unk</td>
-<td>Latest observation date. Partial ISO dates (YYYY, YYYY-MM) are legal and are not padded. <em>Compute from the data with sentinel auditing, never a naive min/max.</em></td>
+<td>Latest observation date, YYYY-MM-DD; an unknown month or day is XX (2025-XX-XX, 2012-07-XX). Never truncated, never 00. <em>Compute from the data with sentinel auditing, never a naive min/max.</em></td>
 </tr>
 <tr class="even">
 <td>18</td>
@@ -438,7 +438,7 @@ ul.task-list li input[type="checkbox"] {
 <td></td>
 <td>pattern</td>
 <td>blank|nap|unk</td>
-<td>Date the source published or supplied the release. Partial ISO dates are legal.</td>
+<td>Date the source published or supplied the release, YYYY-MM-DD; an unknown month or day is XX (1995-01-XX). Never truncated, never 00.</td>
 </tr>
 <tr class="odd">
 <td>19</td>
